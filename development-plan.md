@@ -1729,3 +1729,13 @@ checkout → pnpm/action-setup → setup-node 22 → pnpm install --frozen-lockf
 **实测**：全套 **50 文件 / 292 例**绿；`tsc` / ESLint / Prettier 干净；`release/index.html` **469,215 字节（29.8%）**。
 
 **遗留（P8 下：内容 2.0）**：请愿模板 + 槽位实例化（目标 ≥200 实例 / ≥60 议程模板）、`scripts/content-lint.mjs` 五条规则与 CI 步骤、长期零触发 ≤5% 的回归门禁；当前 90 条事件、11 条带选项。
+
+### 8.56.1 内容 lint（P8 下第一步，2026-11-30）
+
+`scripts/content-lint.mjs`（`pnpm lint:content`，CI 在类型检查前跑）五条规则：
+
+1. 事件正文 ≤ 60 字；2. 标题 ≤ 16 字、选项 label ≤ 12 字；3. 文案与选项禁止「推荐 / 最佳 / 应该 / 建议」——不许替玩家做决定；
+4. 效果路径必须是相对实体字段，禁 `player.` / `state.` / `world.` / `self.` 前缀（P7 的 `player.renown` 就是被这条吞掉的）；
+5. `followUps.eventId` 必须存在、选项 id 不重复、`kind` 只能是 `add / mul / set / schedule / merge / stat`。
+
+当前基线：**6 个文件 / 90 条事件（11 条带选项）/ 0 个错误**。坏内容自检见 `tests/content-lint.test.ts`（临时目录构造 7 类违规，逐条断言能报出来）。
