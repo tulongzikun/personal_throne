@@ -16,6 +16,7 @@ import {
 } from '../../systems/character/Activity';
 import { switchCareer } from '../../systems/character/Career';
 import { bumpRelation, setRelation } from '../../systems/character/Relations';
+import { giftForFavor } from '../../systems/character/LineageSystem';
 import {
   purchaseFactor,
   saleFactor,
@@ -276,9 +277,12 @@ export function gift(state: WorldState, command: CommandOf<'gift'>): CommandResu
   const gain = Math.max(1, Math.min(25, Math.round(command.amount / 40)));
   setRelation(state, player.id, target.id, 'ally', gain);
   spendAction(player, 1);
+  // P7：送礼还能攒人情——半年一次，一次一点（上限 5）。
+  const favor = giftForFavor(state, player.id, target.id, state.clock.day);
+  const favorNote = favor.ok ? `，人情 +${favor.favor}` : '';
   return {
     ok: true,
-    summary: `你送给${target.name}价值 ${command.amount} 铜币的礼物（关系 +${gain}）`,
+    summary: `你送给${target.name}价值 ${command.amount} 铜币的礼物（关系 +${gain}${favorNote}）`,
     refs: [{ kind: 'character', id: target.id }],
   };
 }

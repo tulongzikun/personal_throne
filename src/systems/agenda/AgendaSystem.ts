@@ -36,6 +36,8 @@ import {
   pledgesOf,
   resolvePledge,
 } from '../pledge/PledgeSystem';
+import { lineageAgendaCandidates } from './lineageAgenda';
+import { resolveDispute } from '../character/LineageSystem';
 
 export const URGENT_SLOTS = 3;
 export const BACKGROUND_SLOTS = 2;
@@ -407,6 +409,22 @@ function healthAgendaCandidates(state: WorldState): Candidate[] {
   }));
 }
 
+/** P7：合法性危机与多子嗣争产议程。 */
+function lineageCandidateList(state: WorldState): Candidate[] {
+  return lineageAgendaCandidates(state).map(({ origin, agenda }) => ({
+    origin,
+    from: agenda.from,
+    title: agenda.title,
+    body: agenda.body,
+    dueIn: agenda.dueDay === null ? null : agenda.dueDay - state.clock.day,
+    expiry: agenda.expiry,
+    expiryNote: agenda.expiryNote,
+    options: agenda.options,
+    certainty: agenda.certainty,
+    rank: agenda.rank,
+  }));
+}
+
 /** 本月应当摆出来的议程（按来源顺序，紧急与背景各自有上限）。 */
 function buildCandidates(state: WorldState, day: number): Candidate[] {
   const rng = new Random(`${state.meta.seed}:agenda:${day}`);
@@ -415,6 +433,7 @@ function buildCandidates(state: WorldState, day: number): Candidate[] {
     ...rivalCandidates(state),
     ...pledgeAgendaCandidates(state),
     ...healthAgendaCandidates(state),
+    ...lineageCandidateList(state),
     ...worldCandidates(state, roll),
     ...ambitionCandidates(state, roll),
     ...familyCandidates(state, roll),
@@ -574,6 +593,10 @@ export function expireAgendas(state: WorldState, content: WorldContent): Expired
   for (const agenda of agendasOf(state)) {
     if (agenda.dueDay === null || day <= agenda.dueDay) continue;
     const changes = applyEffects(state, content, agenda.from, agenda.expiry);
+    // 争产拖到过期也算有结果：按均分记下，免得同一件事每月重开。
+    if (agenda.title.includes('家业') && agenda.from.scope === 'character') {
+      state.disputes[`dispute:${agenda.from.id}`] ??= 'divide';
+    }
     delete state.agendas[agenda.id];
     state.stats.agendasExpired += 1;
     expired.push({ agenda, changes });
@@ -655,6 +678,15 @@ export function resolveAgendaOption(
           agendaId,
         };
     }
+  }
+  // P7：争产三路真正落到家族系统与结算页。
+  if (agenda.title.includes('家业') && success) {
+    const choice = (
+      option.id === 'divide' || option.id === 'buyout' || option.id === 'suppress'
+        ? option.id
+        : 'divide'
+    ) as 'divide' | 'buyout' | 'suppress';
+    changes.push(resolveDispute(state, state.playerId, choice));
   }
   // P4：对手议程的两个选项需要真正作用于对手/情报系统，而不是只改数值路径。
   if (agenda.origin === 'rival' && success) {

@@ -45,6 +45,13 @@ import {
   tradeGoods,
   train,
 } from './commands/personal';
+import {
+  abdicateCmd,
+  callFavorCmd,
+  designateHeirCmd,
+  marryCmd,
+  raiseHeirCmd,
+} from './commands/lineage';
 import { declareWarCmd, levyArmy, marchArmy, offerPeace } from './commands/military';
 import { lobby, seekOffice } from './commands/politics';
 import { advanceSchemeCmd, resolveAgenda, startSchemeCmd } from './commands/agenda';
@@ -189,6 +196,16 @@ export function applyCommand(
       return advanceSchemeCmd(state, command);
     case 'pledge':
       return makePledge(state, command);
+    case 'marry':
+      return marryCmd(state, command);
+    case 'call_favor':
+      return callFavorCmd(state, command);
+    case 'raise_heir':
+      return raiseHeirCmd(state, command);
+    case 'designate_heir':
+      return designateHeirCmd(state, command);
+    case 'abdicate':
+      return abdicateCmd(state, command);
     default: {
       const exhaustive: never = command;
       return fail(`未知命令 ${(exhaustive as { kind?: string }).kind ?? '?'}`);
@@ -208,6 +225,16 @@ export function describeCommand(command: Command): string {
       return '推进计划';
     case 'pledge':
       return `立下${command.pledgeKind}：${command.amount} 铜`;
+    case 'marry':
+      return '求亲';
+    case 'call_favor':
+      return '请人帮忙';
+    case 'raise_heir':
+      return '教养子女';
+    case 'designate_heir':
+      return '指定继承人';
+    case 'abdicate':
+      return '交班';
     case 'invest':
       return `投资 ${command.amount}`;
     case 'recruit':

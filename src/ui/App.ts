@@ -13,6 +13,7 @@ import { formatDate, nextBoundary, Phase, toDateParts } from '../core/GameClock'
 import { GameEngine } from '../core/GameEngine';
 import type { WorldState } from '../core/WorldState';
 import { CharacterPanel } from './CharacterPanel';
+import { FamilyPanel } from './FamilyPanel';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DebugDialog } from './DebugDialog';
 import { HelpDialog } from './HelpDialog';
@@ -62,6 +63,7 @@ export class App {
   private readonly mapView: MapView;
   private readonly regionPanel: RegionPanel;
   private readonly characterPanel: CharacterPanel;
+  private readonly familyPanel: FamilyPanel;
   private readonly organizationPanel: OrganizationPanel;
   private readonly countryPanel: CountryPanel;
   private readonly armyPanel: ArmyPanel;
@@ -199,6 +201,10 @@ export class App {
       openRegion: (regionId) => this.openRegion(regionId),
       openOrganization: (orgId) => this.openOrganization(orgId),
       openCharacter: (characterId) => this.openCharacter(characterId),
+      family: () => this.engine.family(),
+      marriageCandidates: () => this.engine.marriageCandidates(),
+      children: () => this.engine.children(),
+      successionHeirs: () => this.engine.successionHeirs(),
     };
     const playerSlot = el('div', 'player-rail__player');
     const suggestSlot = el('div', 'player-rail__situation');
@@ -208,6 +214,7 @@ export class App {
     this.situationPanel = new SituationPanel(suggestSlot, this.deps);
     this.regionPanel = new RegionPanel(this.sectionOf('region'), this.deps);
     this.characterPanel = new CharacterPanel(this.sectionOf('character'), this.deps);
+    this.familyPanel = new FamilyPanel(this.sectionOf('family'), this.deps);
     this.organizationPanel = new OrganizationPanel(this.sectionOf('organization'), this.deps);
     this.countryPanel = new CountryPanel(this.sectionOf('country'), this.deps);
     this.armyPanel = new ArmyPanel(this.sectionOf('army'), this.deps);
@@ -272,6 +279,7 @@ export class App {
     if (player?.organizationId) this.organizationPanel.select(player.organizationId);
 
     this.characterPanel.update();
+    this.familyPanel.update();
     this.countryPanel.update();
     this.armyPanel.update();
     this.historyPanel.update();
@@ -369,6 +377,8 @@ export class App {
         return this.regionPanel;
       case 'character':
         return this.characterPanel;
+      case 'family':
+        return this.familyPanel;
       case 'organization':
         return this.organizationPanel;
       case 'country':

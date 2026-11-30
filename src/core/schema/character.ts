@@ -72,6 +72,16 @@ export interface CharacterDef {
   readonly health?: number;
   readonly actionPoints?: number;
   readonly deposits?: Record<string, number>;
+  /** P7：个人声望（0–100）、人情（0–5）、合法性（0–1）。 */
+  readonly renown?: number;
+  readonly favor?: number;
+  readonly legitimacy?: number;
+  /** P7：教养取向与生前指定的继承人。 */
+  readonly education?: 'commerce' | 'politics' | 'military' | null;
+  readonly heirDesignated?: boolean;
+  /** 教养次数与最近一次教养的日期（每 5 年一次，最多 3 次）。 */
+  readonly educationCount?: number;
+  readonly educationDay?: number;
 }
 
 export interface Character {
@@ -117,4 +127,18 @@ export interface Character {
   actionPoints: number;
   /** 存在银行类组织里的钱（提款时从组织现金支付利息后归还）。 */
   deposits: Record<string, number>;
+  /* ---- 阶段 P7：关系、人情、声望、合法性、教养（三货币与王朝） ---- */
+  /** 个人声望（0–100），只能靠公开行为（赈灾、胜诉、任官）累积。 */
+  renown: number;
+  /** 人情（0–5）：别人欠你的忙，送礼/拜会攒下，调用后归零且关系 −5。 */
+  favor: number;
+  /** 合法性（0–1）：继承时由父辈官职/家族声望/是否生前交班决定。 */
+  legitimacy: number;
+  /** 教养取向（子女的三种培养方向），null 表示未教养。 */
+  education: 'commerce' | 'politics' | 'military' | null;
+  /** 是否已在生前指定该角色为继承人。 */
+  heirDesignated: boolean;
+  /** 已教养次数（0–3）与最近一次教养日期。 */
+  educationCount: number;
+  educationDay: number;
 }

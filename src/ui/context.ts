@@ -7,6 +7,8 @@
 
 import type { Command, CommandResult } from '../core/CommandBus';
 import type { WorldContent, WorldState } from '../core/WorldState';
+import type { FamilyLedger } from '../core/schema/lineage';
+import type { MarriageCandidate } from '../systems/character/LineageSystem';
 
 export type NoticeTone = 'info' | 'ok' | 'error';
 
@@ -24,4 +26,9 @@ export interface UiDeps {
   openRegion(regionId: string): void;
   openOrganization(orgId: string): void;
   openCharacter(characterId: string): void;
+  /* P7：家族面板要的只读查询（实现放在外壳，面板不碰引擎）。 */
+  family?(): FamilyLedger;
+  marriageCandidates?(): MarriageCandidate[];
+  children?(): string[];
+  successionHeirs?(): string[];
 }

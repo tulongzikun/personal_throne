@@ -118,6 +118,13 @@ export function buildCharacter(def: CharacterDef): Character {
     health: clampToRange(Math.round(def.health ?? 100), 0, 100),
     actionPoints: clampToRange(Math.round(def.actionPoints ?? 3), 0, 6),
     deposits: { ...(def.deposits ?? {}) },
+    renown: clampToRange(Math.round(def.renown ?? 0), 0, 100),
+    favor: clampToRange(Math.round(def.favor ?? 0), 0, 5),
+    legitimacy: clampToRange(def.legitimacy ?? 0.5, 0, 1),
+    education: def.education ?? null,
+    heirDesignated: def.heirDesignated ?? false,
+    educationCount: clampToRange(Math.round(def.educationCount ?? 0), 0, 3),
+    educationDay: Math.max(0, Math.round(def.educationDay ?? 0)),
   };
 }
 
@@ -339,6 +346,10 @@ export function createWorld(content: WorldContent, options: CreateWorldOptions):
     pledgeSeq: 0,
     credit: 70,
     debtSinceDay: 0,
+    lastGiftDay: 0,
+    successions: {},
+    successionSeq: 0,
+    disputes: {},
     inspections: {},
     rngCounters: {},
     cooldowns: {},
@@ -386,6 +397,10 @@ export function createWorld(content: WorldContent, options: CreateWorldOptions):
       pledgesDefaulted: 0,
       pledgesExtended: 0,
       healthWarnings: 0,
+      marriages: 0,
+      births: 0,
+      successions: 0,
+      disputes: 0,
     },
   };
 }
@@ -439,6 +454,29 @@ export function validateWorld(state: WorldState): string[] {
     }
     if (!Number.isFinite(character.lastActionDay) || character.lastActionDay < 0) {
       problems.push(`人物 ${character.id} 的最近行动日越界`);
+    }
+    if (!Number.isFinite(character.renown) || character.renown < 0 || character.renown > 100) {
+      problems.push(`人物 ${character.id} 的声望越界`);
+    }
+    if (!Number.isInteger(character.favor) || character.favor < 0 || character.favor > 5) {
+      problems.push(`人物 ${character.id} 的人情越界`);
+    }
+    if (
+      !Number.isFinite(character.legitimacy) ||
+      character.legitimacy < 0 ||
+      character.legitimacy > 1
+    ) {
+      problems.push(`人物 ${character.id} 的合法性越界`);
+    }
+    if (
+      !Number.isInteger(character.educationCount) ||
+      character.educationCount < 0 ||
+      character.educationCount > 3
+    ) {
+      problems.push(`人物 ${character.id} 的教养次数越界`);
+    }
+    if (!Number.isFinite(character.educationDay) || character.educationDay < 0) {
+      problems.push(`人物 ${character.id} 的教养日期越界`);
     }
     for (const key of ATTRIBUTE_KEYS) {
       const value = character.attributes?.[key];

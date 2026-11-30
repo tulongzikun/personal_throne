@@ -96,6 +96,17 @@ import {
   intelKey,
 } from '../systems/rival/IntelSystem';
 import { expirePledges, settleDebtPressure, warnBeforeDeath } from '../systems/pledge/PledgeSystem';
+import {
+  childrenOf,
+  disputeCandidates,
+  eligibleHeirs,
+  familyLedger,
+  spouseOf,
+  marriageCandidates,
+  performSuccession,
+} from '../systems/character/LineageSystem';
+import { relationLevel } from '../systems/character/Relations';
+import type { SuccessionKind } from './schema/lineage';
 
 /** 日常琐事：记进编年史但在"只看大事"里折叠起来。 */
 const ROUTINE_COMMANDS = new Set<string>(['rest', 'train', 'inspect_market']);
@@ -169,7 +180,31 @@ export class GameEngine {
         if (shared.length > 0) push(memberId);
       }
     }
+    // 没有血亲时只能立嗣：同地可托付的人（合法性按远亲算，结算页标「旁支」）。
+    if (picked.size === 0) {
+      const regionId = player.location.regionId;
+      Object.keys(this.state.characters)
+        .filter((id) => {
+          const c = this.state.characters[id];
+          return c?.alive === true && id !== player.id && c.location.regionId === regionId;
+        })
+        .sort()
+        .slice(0, 3)
+        .forEach((id) => picked.add(id));
+    }
     return [...picked];
+  }
+
+  /** 玩家去世后由继承人接手：先按继承条款过户，再切视角。 */
+  succeed(characterId: CharacterId, kind: SuccessionKind = 'death'): CommandResult {
+    const next = this.state.characters[characterId];
+    if (!next) return { ok: false, error: '继承人不存在' };
+    if (!next.alive) return { ok: false, error: '继承人已经不在人世' };
+    const from = this.state.playerId;
+    const record = performSuccession(this.state, from, characterId, kind, this.day);
+    const result = this.continueAs(characterId);
+    if (!result.ok) return result;
+    return { ...result, summary: `你现在是 ${next.name}（${record.note}）` };
   }
 
   /** 以指定继承人继续；要求目标在世且存在于世界中。 */
@@ -232,6 +267,35 @@ export class GameEngine {
   /** P4：情报的默认打听对象（UI 用）。 */
   defaultIntelTarget() {
     return defaultIntelTarget(this.state);
+  }
+
+  /* ---- P7：王朝、关系等级、三货币（只读查询） ---- */
+  family() {
+    return familyLedger(this.state, this.state.playerId);
+  }
+
+  successionHeirs() {
+    return eligibleHeirs(this.state, this.state.playerId);
+  }
+
+  children() {
+    return childrenOf(this.state, this.state.playerId);
+  }
+
+  marriageCandidates() {
+    return marriageCandidates(this.state, this.state.playerId);
+  }
+
+  spouse() {
+    return spouseOf(this.state, this.state.playerId);
+  }
+
+  relation(value: number) {
+    return relationLevel(value);
+  }
+
+  dispute() {
+    return disputeCandidates(this.state, this.state.playerId);
   }
 
   /** 月初补齐议程；开出来的事本身就是新闻。 */

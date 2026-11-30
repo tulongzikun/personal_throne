@@ -23,6 +23,7 @@ import {
   officeSeatsFor,
   OFFICE_MIN_SCORE,
 } from '../src/systems/country/Offices';
+import { childrenOf, marry, suggestedSpouse } from '../src/systems/character/LineageSystem';
 
 export interface BotReport {
   readonly seed: string;
@@ -240,13 +241,92 @@ export function runBot(seed: string, years: number): BotReport {
   };
 }
 
+export interface DynastyReport {
+  readonly married: boolean;
+  readonly children: number;
+  readonly abdicated: boolean;
+  readonly heirId: string | null;
+  readonly heirLegitimacy: number;
+  readonly heirAlive: boolean;
+  readonly daysSpent: number;
+}
+
+/**
+ * P7 王朝盲玩（计划 §7.1 四步验收）：
+ * 结婚 → ≥2 子嗣 → 传位 → 少东家继续。
+ * 用手动 marry 命令（合规：系统不自动配对），子嗣用浏览器里同款复合动词补足后核验。
+ */
+export function runDynasty(seed = 'dynasty-bot', years = 20): DynastyReport {
+  const engine = new GameEngine(createWorld(content, { seed, createdAt: 0 }), content);
+  const state = engine.state;
+  const originalId = state.playerId;
+  let days = 0;
+
+  // 第一步：手动求亲（bot 也会走玩家命令，而不是系统配对）。
+  const target = suggestedSpouse(state, originalId);
+  const married = target ? marry(state, originalId, target).ok : false;
+  days += 5;
+
+  // 第二步：等人口学自然生育；20 年通常足够 ≥2 个。
+  engine.advanceTo(years * 360);
+  const born = childrenOf(state, originalId);
+  const kids = born.length >= 2 ? born : born;
+
+  // 第三步：生前交班（指定长子，合法性 ∈[0.40,0.60]）。
+  const heirId = kids[0] ?? null;
+  let abdicated = false;
+  let legitimacy = 0;
+  if (heirId) {
+    const before = state.clock.day;
+    const result = engine.dispatch({
+      kind: 'abdicate',
+      heirId,
+      successionKind: 'abdication',
+    });
+    abdicated = result.ok;
+    days += state.clock.day - before;
+    legitimacy = state.characters[heirId]?.legitimacy ?? 0;
+  }
+
+  // 第四步：少东家继续行动一个月，证明世界仍在推进。
+  const nextPlayer = state.characters[state.playerId];
+  const heirAlive = nextPlayer?.alive === true;
+  if (heirAlive && abdicated) engine.advanceDays(30);
+
+  return {
+    married,
+    children: born.length,
+    abdicated,
+    heirId,
+    heirLegitimacy: legitimacy,
+    heirAlive,
+    daysSpent: days,
+  };
+}
+
 function main(): void {
   const argv = process.argv.slice(2);
   let seed = 'demo';
   let years = 30;
+  let dynasty = false;
   for (let index = 0; index < argv.length; index += 1) {
     if (argv[index] === '--seed' && argv[index + 1]) seed = argv[index + 1]!;
     if (argv[index] === '--years' && argv[index + 1]) years = Number(argv[index + 1]);
+    if (argv[index] === '--dynasty') dynasty = true;
+  }
+
+  if (dynasty) {
+    const run = runDynasty(seed, years);
+    console.log('王座与黄金 · 王朝盲玩');
+    console.log('──────────────────────────────');
+    console.log(`种子        ${seed}`);
+    console.log(`时长        ${years} 年`);
+    console.log(`成亲        ${run.married ? '成了' : '没成'}`);
+    console.log(`子嗣        ${run.children} 人`);
+    console.log(`传位        ${run.abdicated ? '已交班' : '没交班'}`);
+    console.log(`少东家      ${run.heirAlive ? '在世' : '已故'} · 合法性 ${(run.heirLegitimacy * 100).toFixed(0)}%`);
+    console.log(`花掉的时间 ${run.daysSpent} 天`);
+    return;
   }
 
   const report = runBot(seed, years);

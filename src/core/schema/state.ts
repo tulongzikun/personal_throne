@@ -83,6 +83,11 @@ export interface WorldStats {
   pledgesDefaulted: number;
   pledgesExtended: number;
   healthWarnings: number;
+  /** P7：手动婚姻、子女出生、传位、争产次数。 */
+  marriages: number;
+  births: number;
+  successions: number;
+  disputes: number;
 }
 
 export interface Relation {
@@ -172,6 +177,15 @@ export interface WorldState {
   credit: number;
   /** P5：玩家身家转负的起始日（0 = 未负债）。 */
   debtSinceDay: number;
+  /* ---- P7：王朝、人情与合法性 ---- */
+  /** P7：最近一次送礼的日期（人情冷却 180 天）。 */
+  lastGiftDay: number;
+  /** P7：已完成的传位记录（结算页核对）。 */
+  successions: Record<string, import('./lineage').SuccessionRecord>;
+  /** P7：传位记录自增序号。 */
+  successionSeq: number;
+  /** P7：未了结的争产（子女数 ≥2 时生成）。 */
+  disputes: Record<string, import('./lineage').DisputeChoice>;
   /** 契约 ID 序号，只增不减。 */
   contractSeq: number;
   /** NPC 新建组织 ID 序号，只增不减。 */

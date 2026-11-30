@@ -20,7 +20,7 @@ export class SaveError extends Error {
 }
 
 /** 当前信封结构版本。 */
-export const SAVE_FORMAT_VERSION = 15;
+export const SAVE_FORMAT_VERSION = 16;
 export const SAVE_FORMAT = 'throne-and-gold-save';
 
 interface LegacyState extends Record<string, unknown> {
@@ -300,6 +300,34 @@ function migrateV14toV15(raw: Record<string, unknown>): void {
   }
 }
 
+/** v15 → v16：P7 关系、人情、声望、合法性与王朝。旧档补缺省值。 */
+function migrateV15toV16(raw: Record<string, unknown>): void {
+  raw['lastGiftDay'] ??= 0;
+  raw['successions'] ??= {};
+  raw['successionSeq'] ??= 0;
+  raw['disputes'] ??= {};
+  const characters = raw['characters'];
+  if (characters && typeof characters === 'object') {
+    for (const character of Object.values(characters as Record<string, Record<string, unknown>>)) {
+      character['renown'] ??= 0;
+      character['favor'] ??= 0;
+      character['legitimacy'] ??= 0.5;
+      character['education'] ??= null;
+      character['heirDesignated'] ??= false;
+      character['educationCount'] ??= 0;
+      character['educationDay'] ??= 0;
+    }
+  }
+  const stats = raw['stats'];
+  if (stats && typeof stats === 'object') {
+    const record = stats as Record<string, unknown>;
+    record['marriages'] ??= 0;
+    record['births'] ??= 0;
+    record['successions'] ??= 0;
+    record['disputes'] ??= 0;
+  }
+}
+
 /** v4 → v5：补生涯阶梯字段（关系网不需要新字段，复用现有 relations）。 */
 function migrateV11toV12(raw: Record<string, unknown>): void {
   // v12 引入"灭国"状态：没有领土的国家计数 60 个月后灭亡，不允许复活。
@@ -481,6 +509,11 @@ export function migrateWorldState(raw: unknown): WorldState {
     if (version === 14) {
       migrateV14toV15(state);
       version = 15;
+      continue;
+    }
+    if (version === 15) {
+      migrateV15toV16(state);
+      version = 16;
       continue;
     }
     throw new SaveError(`缺少 v${version} → v${SCHEMA_VERSION} 的迁移步骤`);

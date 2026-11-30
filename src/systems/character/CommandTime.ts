@@ -41,6 +41,11 @@ const FIXED_DAYS: Readonly<Record<string, number>> = {
   levy_army: 10,
   march_army: 15,
   offer_peace: 3,
+  marry: 5,
+  call_favor: 1,
+  raise_heir: 3,
+  designate_heir: 1,
+  abdicate: 2,
 };
 
 /** 只需要打个照面、不需要出门的事，不占天数。 */

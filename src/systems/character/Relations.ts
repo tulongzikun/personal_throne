@@ -8,6 +8,7 @@
  */
 
 import type { CharacterId, Relation, WorldState } from '../../core/WorldState';
+import { RELATION_LEVELS, type RelationLevel } from '../../core/schema/lineage';
 
 export type RelationType = Relation['type'];
 
@@ -24,6 +25,13 @@ export const RELATION_LABELS: Readonly<Record<RelationType, string>> = {
 /** 关系强度的上下限。 */
 export const RELATION_MIN = -100;
 export const RELATION_MAX = 100;
+
+/** 关系六级：供面板与结算页显示。 */
+export function relationLevel(value: number): RelationLevel {
+  const found = RELATION_LEVELS.find((level) => value >= level.min && value <= level.max);
+  const level = found ?? RELATION_LEVELS[2]!;
+  return { key: level.key, label: level.label, value };
+}
 
 function clamp(value: number): number {
   return Math.max(RELATION_MIN, Math.min(RELATION_MAX, Math.round(value)));

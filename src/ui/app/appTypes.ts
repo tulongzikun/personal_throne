@@ -3,12 +3,14 @@
 import { describeCheck } from '../../systems/character/Check';
 import type { ChoiceDef, ScheduledEvent, WorldState } from '../../core/WorldState';
 
-export type TabId = 'region' | 'character' | 'organization' | 'country' | 'army' | 'history';
+export type TabId =
+  'region' | 'character' | 'family' | 'organization' | 'country' | 'army' | 'history';
 export type Speed = 0 | 1 | 7 | 30;
 
 export const TABS: readonly { readonly id: TabId; readonly label: string }[] = [
   { id: 'region', label: '地区' },
   { id: 'character', label: '人物' },
+  { id: 'family', label: '家族' },
   { id: 'organization', label: '组织' },
   { id: 'country', label: '国家' },
   { id: 'army', label: '军团' },

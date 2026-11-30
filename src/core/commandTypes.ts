@@ -111,6 +111,20 @@ export type Command =
       pledgeKind: PledgeKind;
       amount: number;
       dueDays: number;
+    })
+  /* ---- P7：关系三货币、手动婚姻、教养、继承 ---- */
+  | (CommandBase & { kind: 'marry'; characterId: CharacterId })
+  | (CommandBase & { kind: 'call_favor'; characterId: CharacterId })
+  | (CommandBase & {
+      kind: 'raise_heir';
+      characterId: CharacterId;
+      education: 'commerce' | 'politics' | 'military';
+    })
+  | (CommandBase & { kind: 'designate_heir'; characterId: CharacterId })
+  | (CommandBase & {
+      kind: 'abdicate';
+      heirId: CharacterId;
+      successionKind?: 'abdication' | 'testament' | 'adopt' | 'overtake' | 'apprentice' | 'distant';
     });
 
 export type CommandKind = Command['kind'];

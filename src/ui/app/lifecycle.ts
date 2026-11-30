@@ -80,7 +80,8 @@ export function inherit(deps: LifecycleDeps, shown: { value: boolean }, characte
     deps.notify('故事到此为止；你可以继续翻看这座世界的编年史。', 'info');
     return;
   }
-  const result = deps.engine().continueAs(characterId);
+  // 死亡继承也走继承条款：现金/股份/技能按比例过户，并记下合法性。
+  const result = deps.engine().succeed(characterId, 'death');
   if (!result.ok) {
     deps.notify(result.error ?? '无法继承', 'error');
     shown.value = false;

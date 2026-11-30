@@ -484,7 +484,7 @@ P3  W3 议程 + 计划                 ── P2   ✅ 2026-11-30（主干②）
 P4  W4 对手 + 情报                 ── P3   ✅ 2026-11-30
 P5  W5 承诺/信用/失败线            ── P3   ✅ 2026-11-30
 P6  W6 阶梯与仕途                  ── P5   ✅ 2026-11-30
-P7  W7 关系/人情/声望/王朝         ── P5,P6
+P7  W7 关系/人情/声望/王朝         ── P5,P6  ✅ 2026-11-30
 P8  W8 内容 2.0 + 终局             ── P3,P7
     W9 经济闭合                    ── P2 之后任意时点，独占主干（不与 P3 并行）
     W10 叙事与史书                 ── P1,P8 持续
@@ -513,7 +513,7 @@ P8  W8 内容 2.0 + 终局             ── P3,P7
 | P4 | 12 月内 1 次对手得手；情报可升级 | `vitest run tests/rival-intel.test.ts` |
 | P5 | 10 年 1 次欠债压力、2 条化解路径 | `vitest run tests/pledge.test.ts` |
 | P6 | 10 年 1 席 + 2 新动词 | `measure --player --unlocks` |
-| P7 | 20 年四步全通；合法性 0.40–0.60 | `vitest run tests/dynasty.test.ts` |
+| P7 | 20 年四步全通；合法性 0.40–0.60 | `vitest run tests/dynasty.test.ts tests/dynasty-acceptance.test.ts` |
 | P8 | 内容配额；结算页 100%；盲测复述 | `content-lint` + `measure --narrative` |
 | W9 | M2 ≤+40%；相关 >0.5；破产/分裂达标 | `measure --money` + `sim ×3` |
 | W11 | 左栏无滚动；首屏 ≤20；键盘可通关 | `vitest run tests/layout.test.ts` |

@@ -3065,3 +3065,90 @@ select.input {
   line-height: 1.5;
   color: var(--text-primary);
 }
+
+/* ---- P7 家族面板 ---- */
+.family-coins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.family-coin {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.family-coin__label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.family-coin__value {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.family-block {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.family-block__title {
+  font-size: 0.9rem;
+  margin: 0 0 8px;
+}
+.family-row,
+.family-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.family-row__key {
+  width: 4.5rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+.family-row__value {
+  font-size: 0.85rem;
+}
+.family-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.family-hint {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin: 0;
+}
+.family-hint + .btn {
+  align-self: flex-start;
+}
+.family-child > .btn {
+  margin-left: 4px;
+}
+.family-list {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.family-list__title {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 10px 0 4px;
+}
+.family-list__item {
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.btn--danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.badge--warn {
+  border-color: var(--danger);
+  color: var(--danger);
+}
