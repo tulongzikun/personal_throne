@@ -20,7 +20,7 @@ export class SaveError extends Error {
 }
 
 /** 当前信封结构版本。 */
-export const SAVE_FORMAT_VERSION = 12;
+export const SAVE_FORMAT_VERSION = 13;
 export const SAVE_FORMAT = 'throne-and-gold-save';
 
 interface LegacyState extends Record<string, unknown> {
@@ -251,6 +251,23 @@ function migrateV3toV4(raw: Record<string, unknown>): void {
   }
 }
 
+/** v12 → v13：P3 议程与计划。旧档没有这两张表，补空表与计数。 */
+function migrateV12toV13(raw: Record<string, unknown>): void {
+  raw['agendas'] ??= {};
+  raw['schemes'] ??= {};
+  raw['agendaSeq'] ??= 0;
+  raw['schemeSeq'] ??= 0;
+  const stats = raw['stats'];
+  if (stats && typeof stats === 'object') {
+    const record = stats as Record<string, unknown>;
+    record['agendasOpened'] ??= 0;
+    record['agendasResolved'] ??= 0;
+    record['agendasExpired'] ??= 0;
+    record['schemesStarted'] ??= 0;
+    record['schemesCompleted'] ??= 0;
+  }
+}
+
 /** v4 → v5：补生涯阶梯字段（关系网不需要新字段，复用现有 relations）。 */
 function migrateV11toV12(raw: Record<string, unknown>): void {
   // v12 引入"灭国"状态：没有领土的国家计数 60 个月后灭亡，不允许复活。
@@ -417,6 +434,11 @@ export function migrateWorldState(raw: unknown): WorldState {
     if (version === 11) {
       migrateV11toV12(state);
       version = 12;
+      continue;
+    }
+    if (version === 12) {
+      migrateV12toV13(state);
+      version = 13;
       continue;
     }
     throw new SaveError(`缺少 v${version} → v${SCHEMA_VERSION} 的迁移步骤`);

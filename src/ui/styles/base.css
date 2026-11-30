@@ -2489,8 +2489,8 @@ select.input {
   font-weight: 600;
 }
 
-/* 建议事项：左下角常驻，给出「下一步做什么」的三条真实建议。 */
-.suggestions {
+/* 本月处境：桌上有几件事、计划推到哪一步、随时能做什么。 */
+.situation {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -2498,69 +2498,141 @@ select.input {
   border-top: 1px solid var(--border);
 }
 
-.suggestions__title {
+.situation__title {
   margin: 0;
   color: var(--gold);
   font-size: 0.78rem;
   letter-spacing: 0.08em;
 }
 
-.suggestions__subtitle {
+.situation__subtitle {
   margin: 2px 0 0;
   color: var(--muted);
   font-size: 0.75rem;
 }
 
-.suggestions__list {
+.situation__list,
+.situation__plans,
+.situation__actions {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.suggestions__item {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
+.situation__quiet {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-2);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: 8px;
+}
+
+.agenda__line {
+  display: flex;
   gap: var(--space-2);
-  align-items: start;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.agenda__title {
+  color: var(--ink-strong);
+  font-size: 0.8rem;
+}
+
+.agenda__days {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.agenda__days.is-urgent {
+  color: var(--danger, #9b3d2e);
+  font-weight: 600;
+}
+
+.agenda__from {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.agenda__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.agenda__option {
+  padding: 2px 8px;
+  font-size: 0.75rem;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   padding: var(--space-2);
   background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: 8px;
 }
 
-.suggestions__order {
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  color: var(--ink-strong);
-  font-size: 0.75rem;
-  background: var(--gold-soft);
-  border-radius: 50%;
+.plan__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
-.suggestions__name {
+.plan__name {
+  color: var(--ink-strong);
   font-size: 0.8rem;
-  color: var(--ink-strong);
 }
 
-.suggestions__detail {
-  margin: 2px 0 0;
+.plan__stage {
   color: var(--muted);
   font-size: 0.75rem;
-  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
 
-.suggestions__empty {
+.plan__bar {
+  height: 4px;
+  overflow: hidden;
+  background: var(--gold-soft);
+  border-radius: 2px;
+}
+
+.plan__fill {
+  height: 100%;
+  background: var(--gold);
+}
+
+.plan__done {
+  margin: 0;
   color: var(--muted);
   font-size: 0.75rem;
 }
 
-.suggestions__go {
-  align-self: center;
+.situation__new {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.situation__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 /* 此地的机会：把「为什么要来」写成可算账的条目。 */
@@ -2861,10 +2933,6 @@ select.input {
 }
 
 /* 行动力用完时的那一条 */
-.suggestions__item--wait .suggestions__order {
-  color: var(--text-muted);
-}
-
 /* ---- P1：月报与「结束本月」 ---------------------------------------------- */
 
 .timebar__end {

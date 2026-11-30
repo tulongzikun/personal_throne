@@ -66,11 +66,14 @@ describe('弹窗与时间', () => {
 });
 
 describe('首屏左栏', () => {
-  it('建议事项真的挂在左栏，而不是被角色卡清掉', () => {
-    const { root } = boot();
-    const suggestions = root.querySelectorAll('.player-rail__suggestions .suggestions li');
-    expect(suggestions.length).toBe(3);
-    const labels = Array.from(suggestions).map((node) => node.textContent ?? '');
+  it('本月处境真的挂在左栏，而不是被角色卡清掉', () => {
+    const { app, engine, root } = boot();
+    // 议程是月初摆出来的：过一天再刷新，桌上才有东西。
+    engine.advanceDays(1);
+    (app as unknown as { refresh: (force?: boolean) => void }).refresh(true);
+    const situation = root.querySelectorAll('.player-rail__situation .situation__list .agenda');
+    expect(situation.length).toBeGreaterThanOrEqual(1);
+    const labels = Array.from(situation).map((node) => node.textContent ?? '');
     expect(labels.some((text) => text.length > 0)).toBe(true);
   });
 });

@@ -1145,6 +1145,31 @@ interface EventDef {
 
 执行顺序：P0 止血包与测量基建 → P1 月末结算 → P2 时间预算 → P3 议程与计划（分水岭）。
 
+### 8.51 P3：议程与计划（2026-11-30）
+
+统一计划的 P3，骨架四连的收官。P1 立住「月」、P2 立住「天」，P3 把**世界想让你管的事**摆上桌：
+每月 3 条紧急议程 + 2 条背景议程，每条带期限、选项、代价与过期后果；玩家也可以自己开最多 2 条长线计划，
+花几天、几铜地往上推。玩家不再需要求解器告诉他「下一步最优解」——桌面上写清楚每件事的代价，
+选哪条是玩家的事。
+
+| 项 | 交付 |
+|---|---|
+| 数据结构 | 新增 `src/core/schema/agenda.ts`：`Agenda`（含 `dueDay`/`expiry`/`expiryNote`/`options`/`certainty`/`rank`）、`AgendaOption`（`days`/`ap`/`cost`/`check`/`effects`/`failureEffects`/`hint`）、`Scheme`（`stage`/`stages`/`costPerStage`）。存档 v12→**13**：`WorldState` 增 `agendas`/`schemes`/`agendaSeq`/`schemeSeq`，`stats` 增 5 个计数键，`migrateV12toV13` 补齐。 |
+| 议程系统 | 新增 `src/systems/agenda/AgendaSystem.ts`：候选来自世界（商队夜路、桥塌、渡口传闻）、野心（贩货/牵线）、家事（接济）、差事（有公职才有），月初按标题去重补齐槽位；`resolveAgendaOption` 校验钱/行动力、掷 d20 检定、落 effects；`expireAgendas` 把后果落在实体上（国家安定、钱袋、合法性）并记一条 `agenda` 历史。随机用**每次生成独立的局部计数流**——模块级计数器会破坏同种子可复现，测试中已修。 |
+| 计划 | 7 种（`route`/`shop`/`mill`/`school`/`guard`/`faction`/`alliance`），3–6 阶段；`startScheme` 同日同地同种去重、最多同时 2 条；`advanceScheme` 每阶段扣钱与时间，走完给地区安定 +0.02 与 `stages×30` 铜收成。 |
+| 命令与引擎 | 新增 3 条命令 `resolve_agenda`/`start_scheme`/`advance_scheme` 接进 `CommandBus`；`CommandTime` 给三条命令定耗时；`GameEngine.dispatch` 之前在 `settleDay` 的月初开议程、每日结算过期；月报「接下来」带**最紧的一条议程**（剩几天、到期后果）。 |
+| 界面 | 删除 `src/ui/SuggestionsPanel.ts` 与 `Goals.ts` 的求解器（`suggestGoals`），左栏换成新增的 `src/ui/SituationPanel.ts`：本月处境（3 条紧急议程、每条两个带代价的按钮）、我的计划（进度条 + 推进/开工）、可做的事（休息/打听）。Tour 第 2 步改讲「这个月有件事等你拿主意」；新增 `agenda` 历史筛选与标签。 |
+| 测试 | 新增 `tests/agenda.test.ts` 5 例：12 个月每月 ≥3 条紧急议程；回应议程扣钱落效果下桌；过期后果落在实体上并写进历史；计划开工/推进/走完且第 3 条被拒；盲玩 bot 10 年完成 ≥2 计划且面对 ≥3 次取舍。全套 **44 文件 / 261 例**。 |
+
+**实测（2026-11-30）**：100 年 demo `--check` 一致、复跑 3,239 ms；历史 14,980 条（议程与过期记录）；
+三 seed 10 年 measure：现金 ×15.47 / ×17.02 / ×11.59（bot 现在优先推计划，比 P2 的低），
+货币 ×2.70 / ×2.73 / ×2.65，物价偏离 13.5–14.3%，玩家相关 **56.5% / 58.2% / 56.6%**（月报与议程都署名），
+模版重复 0.7–0.8%、事件触发 77/90；10 年 bot：1,500 → 23,199 铜、生涯 3/3、**完成 4 个计划**（验收 ≥2）。
+产物 `release/index.html` **420,784 字节（26.8%）**。
+
+遗留：议程正文仍来自固定模板（P8 内容 2.0 扩到 200→400 条）；`certainty`/`contested` 字段已留位但 P4 对手与情报才写入；
+月报「最紧议程」只读 `rank === 0` 的条目，背景议程不制造压力（符合 R1 放弃条件的设计）。
+
 ### 8.50 P2：时间预算（2026-11-23）
 
 统一计划的 P2。P1 立起了「月」这个刻度，P2 把「天」变成真正稀缺的东西：每件事都要花掉几天，

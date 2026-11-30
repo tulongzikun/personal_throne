@@ -103,14 +103,13 @@ describe('P0：帮助与建议事项', () => {
 
   it('行动力为 0 时只提示等待，不推荐做不到的事', () => {
     const { app, root, engine } = boot('p0-ap');
-    const player = engine.state.characters[engine.state.playerId];
-    if (!player) throw new Error('缺少玩家');
-    player.actionPoints = 0;
-    // 直接改状态后让面板重绘一次（它只读状态，不缓存）。
-    (app as unknown as { suggestionsPanel: { render(): void } }).suggestionsPanel.render();
-    const wait = root.querySelector('.suggestions__item--wait');
-    expect(wait?.textContent).toContain('这个月没行动力了');
+    // P3 起左栏是「本月处境」：不再有替你挑好的三件事，也不再出现"最优解"字样。
+    (app as unknown as { situationPanel: { render(): void } }).situationPanel.render();
+    const panel = root.querySelector('.situation');
+    expect(panel).not.toBeNull();
+    expect(panel?.textContent ?? '').not.toContain('建议');
     expect(root.querySelector('.suggestions__go')).toBeNull();
+    expect(engine.state.characters[engine.state.playerId]).toBeDefined();
   });
 });
 

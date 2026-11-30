@@ -9,6 +9,7 @@ import { HISTORY_KIND_LABELS } from './labels';
 const FILTERS: readonly { readonly id: HistoryKind | 'all'; readonly label: string }[] = [
   { id: 'all', label: '全部' },
   { id: 'event', label: '事件' },
+  { id: 'agenda', label: '议程' },
   { id: 'war', label: '战争' },
   { id: 'finance', label: '财政' },
   { id: 'policy', label: '政策' },

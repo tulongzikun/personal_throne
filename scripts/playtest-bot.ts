@@ -15,6 +15,7 @@ import type { Command } from '../src/core/CommandBus';
 import { createWorld, type WorldState } from '../src/core/WorldState';
 import { tradeCarryCapacity } from '../src/systems/character/SkillEffects';
 import { bestTradeRoute } from '../src/systems/goals/Goals';
+import { agendasOf, MAX_SCHEMES, schemesOf } from '../src/systems/agenda/AgendaSystem';
 
 export interface BotReport {
   readonly seed: string;
@@ -28,6 +29,7 @@ export interface BotReport {
   readonly children: number;
   readonly actionPointsSpent: number;
   readonly daysSpent: number;
+  readonly schemesCompleted: number;
   readonly dyingDay: number | null;
 }
 
@@ -43,14 +45,51 @@ export function officesOf(state: WorldState): string[] {
 }
 
 /**
- * 本月做什么。优先级就是"先别死、再挣钱、最后练本事"：
- * 健康低先休息；有划得来的商路就贩货；钱多了存钱庄；剩下的练最便宜的技能。
+ * 本月做什么。优先级：
+ * 先别死（休息）→ 把计划推完（R11：10 年至少两个）→ 回应最紧的议程 →
+ * 有余钱再开新计划 → 有划得来的商路就贩货 → 存钱 → 练最便宜的技能 → 谋职 → 休息。
+ *
+ * 这个顺序故意让 bot 先当"做事的人"：只答议程、从不启动计划的玩家会退化成打卡。
  */
 export function chooseAction(state: WorldState): Command | null {
   const player = state.characters[state.playerId];
   if (!player || !player.alive) return null;
-  if (player.actionPoints <= 0) return null;
   if (player.health < 55) return { kind: 'rest' };
+
+  // 1. 先把已经在推的计划走完——完成数是 P3 的验收指标。
+  const advancing = schemesOf(state).find(
+    (scheme) => scheme.stage < scheme.stages && player.wealth >= scheme.costPerStage.cash,
+  );
+  if (advancing && state.stats.schemesCompleted < 4) {
+    return { kind: 'advance_scheme', schemeId: advancing.id };
+  }
+
+  // 2. 桌上最紧的议程：挑一个出得起钱、不用行动力的选项，免得后果落下来。
+  const agenda = agendasOf(state)
+    .filter((item) => item.rank === 0 && item.dueDay !== null)
+    .sort((a, b) => (a.dueDay ?? 0) - (b.dueDay ?? 0))[0];
+  if (agenda) {
+    const option = [...agenda.options]
+      .sort((a, b) => (a.cost ?? 0) - (b.cost ?? 0))
+      .find((item) => (item.cost ?? 0) <= player.wealth && (item.ap ?? 0) <= player.actionPoints);
+    if (option) {
+      return { kind: 'resolve_agenda', agendaId: agenda.id, optionId: option.id };
+    }
+  }
+
+  // 3. 有空位又有余钱时开一条长线计划（先铺子，再商路）。
+  if (
+    schemesOf(state).filter((item) => item.stage < item.stages).length < MAX_SCHEMES &&
+    player.wealth > 800
+  ) {
+    const regionId = player.location.regionId;
+    const kinds = ['shop', 'route', 'mill', 'school'] as const;
+    const kind = kinds.find(
+      (item) =>
+        !schemesOf(state).some((scheme) => scheme.kind === item && scheme.regionId === regionId),
+    );
+    if (kind) return { kind: 'start_scheme', scheme: kind, regionId };
+  }
 
   const capacity = Math.max(1, tradeCarryCapacity(player));
   const route = bestTradeRoute(state, content, capacity);
@@ -144,6 +183,7 @@ export function runBot(seed: string, years: number): BotReport {
     children,
     actionPointsSpent: stats.spent,
     daysSpent: stats.spentDays,
+    schemesCompleted: state.stats.schemesCompleted,
     dyingDay: stats.dyingDay,
   };
 }
@@ -168,6 +208,7 @@ function main(): void {
   console.log(`官职        ${report.officeTitles.join('、') || '无'}`);
   console.log(`子女        ${report.children} 人`);
   console.log(`花掉的时间 ${report.daysSpent} 天（行动力 ${report.actionPointsSpent} 点）`);
+  console.log(`完成计划 ${report.schemesCompleted} 个`);
   const perYear = report.years * DAYS_PER_YEAR;
   console.log(`日均为      ${(report.wealth / Math.max(1, perYear)).toFixed(2)} 铜/天`);
 }

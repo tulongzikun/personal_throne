@@ -19,6 +19,7 @@ import type {
   OrgId,
   RegionId,
 } from './ids';
+import type { Agenda, Scheme } from './agenda';
 import type { Organization } from './organization';
 
 export interface WorldMeta {
@@ -59,6 +60,16 @@ export interface WorldStats {
   /** 同一政策两次成功变更之间的最小间隔（天，0 = 尚无第二次）。 */
   minPolicyIntervalDays: number;
   polityChanges: number;
+  /** P3：开出的议程总数。 */
+  agendasOpened: number;
+  /** P3：被玩家做掉的议程数。 */
+  agendasResolved: number;
+  /** P3：过期作废的议程数。 */
+  agendasExpired: number;
+  /** P3：开工的计划数。 */
+  schemesStarted: number;
+  /** P3：走到终点的计划数。 */
+  schemesCompleted: number;
 }
 
 export interface Relation {
@@ -120,12 +131,20 @@ export interface WorldState {
   pendingEvents: ScheduledEvent[];
   /** 等待抉择的事件（玩家点击或到期自动选）。 */
   pendingChoices: PendingChoice[];
+  /* ---- P3：议程与计划 ---- */
+  /** 世界摆在面前的议程（3 条紧急 + 2 条背景）。 */
+  agendas: Record<string, Agenda>;
+  /** 玩家自己排的长线工程（最多同时 2 个）。 */
+  schemes: Record<string, Scheme>;
   rngCounters: Record<string, number>;
   /** 事件冷却：`${eventId}@${entityId}` → 解禁日。 */
   cooldowns: Record<string, number>;
   history: HistoryRecord[];
   /** 已入队的调度序号，只增不减。 */
   scheduleSeq: number;
+  /** P3：议程/计划 id 的自增计数。 */
+  agendaSeq: number;
+  schemeSeq: number;
   /** 契约 ID 序号，只增不减。 */
   contractSeq: number;
   /** NPC 新建组织 ID 序号，只增不减。 */

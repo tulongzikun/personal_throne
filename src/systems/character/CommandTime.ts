@@ -50,11 +50,20 @@ const INSTANT = new Set([
   'set_strategy',
   'repay_debt',
   'end_month',
+  'start_scheme',
 ]);
 
 /** 这条命令要花多少天（不含已经消耗的日子）。 */
 export function commandDays(state: WorldState, command: Command): number {
   if (INSTANT.has(command.kind)) return 0;
+  if (command.kind === 'resolve_agenda') {
+    const agenda = state.agendas[command.agendaId];
+    const option = agenda?.options.find((item) => item.id === command.optionId);
+    return option?.days ?? 0;
+  }
+  if (command.kind === 'advance_scheme') {
+    return state.schemes[command.schemeId]?.costPerStage.days ?? 0;
+  }
   if (command.kind === 'move') {
     const player = state.characters[state.playerId];
     if (!player) return 0;

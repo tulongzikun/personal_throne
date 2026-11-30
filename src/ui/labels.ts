@@ -71,6 +71,7 @@ export const HISTORY_KIND_LABELS: Record<HistoryKind, string> = {
   death: '死亡',
   war: '战争',
   month: '月报',
+  agenda: '议程',
 };
 
 export const SKILL_LABELS: Record<string, string> = {

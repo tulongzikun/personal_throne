@@ -81,6 +81,15 @@ function pickLooming(state: WorldState, day: number): string[] {
   ).length;
   if (pending > 0) lines.push(`还有 ${pending} 件没拿主意的事在等你`);
 
+  // P3：桌上最紧的那条议程——有期限的排在前面，剩下的天数写在句子里。
+  const urgent = Object.values(state.agendas)
+    .filter((agenda) => agenda.rank === 0 && agenda.dueDay !== null)
+    .sort((a, b) => (a.dueDay ?? 0) - (b.dueDay ?? 0))[0];
+  if (urgent) {
+    const left = Math.max(0, (urgent.dueDay ?? day) - day);
+    lines.push(`「${urgent.title}」还剩 ${left} 天，到期后：${urgent.expiryNote}`);
+  }
+
   if (player.health < 70) lines.push(`健康 ${player.health}，再硬撑下去就得躺下了`);
 
   const upkeep = monthlyUpkeep(player.wealth);

@@ -21,7 +21,7 @@ import { ArmyPanel } from './ArmyPanel';
 import { CountryPanel } from './CountryPanel';
 import { CreateCharacterDialog, creationErrorText } from './CreateCharacterDialog';
 import { StartDialog } from './StartDialog';
-import { SuggestionsPanel } from './SuggestionsPanel';
+import { SituationPanel } from './SituationPanel';
 import { EventDialog } from './EventDialog';
 import { HistoryPanel } from './HistoryPanel';
 import { MonthReportPanel } from './MonthReportPanel';
@@ -94,7 +94,7 @@ export class App {
   private pendingButton!: HTMLButtonElement;
   private deathShown = { value: false };
   private autoSave: AutoSaveState = { lastDay: 0, busy: false };
-  private suggestionsPanel!: SuggestionsPanel;
+  private situationPanel!: SituationPanel;
   private firstReport = { value: false };
   /** 读数基准：每 30 天记一次，顶栏的 Δ 就是「这个月的变化」。 */
   private snapshot = { day: 0, cash: 0, health: 0, renown: 0 };
@@ -201,11 +201,11 @@ export class App {
       openCharacter: (characterId) => this.openCharacter(characterId),
     };
     const playerSlot = el('div', 'player-rail__player');
-    const suggestSlot = el('div', 'player-rail__suggestions');
-    suggestSlot.dataset.tour = 'suggestions';
+    const suggestSlot = el('div', 'player-rail__situation');
+    suggestSlot.dataset.tour = 'situation';
     playerRail.append(playerSlot, suggestSlot);
     this.playerPanel = new PlayerPanel(playerSlot, this.deps);
-    this.suggestionsPanel = new SuggestionsPanel(suggestSlot, this.deps);
+    this.situationPanel = new SituationPanel(suggestSlot, this.deps);
     this.regionPanel = new RegionPanel(this.sectionOf('region'), this.deps);
     this.characterPanel = new CharacterPanel(this.sectionOf('character'), this.deps);
     this.organizationPanel = new OrganizationPanel(this.sectionOf('organization'), this.deps);
@@ -348,7 +348,7 @@ export class App {
 
     this.mapView.update(state);
     this.playerPanel.update();
-    this.suggestionsPanel.render();
+    this.situationPanel.render();
     this.panelFor(this.activeTab).update();
     this.timeHint.textContent = `第 ${state.clock.day} 天 · 每周市场 / 每月组织·国家·事件 / 每年人口`;
     for (const [speed, node] of this.speedButtons) {

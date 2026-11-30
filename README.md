@@ -17,7 +17,7 @@
 ## 当前状态
 
 **版本 2.0.0（2026-11-20）。M0–M7 全部完成。** 规模：**7 国 / 14 地区 / 21 组织 / 54 人物 / 90 条事件**；
-43 个测试文件 / 260 个用例；`release/index.html` 407,727 字节（体积预算 25.9%）；
+44 个测试文件 / 261 个用例；`release/index.html` 420,784 字节（体积预算 26.8%）；
 100 年无界面快进 3.33–3.77 s（8 次采样，D7 预算：14 区 < 4.0 s）、状态哈希稳定。
 CI（run 34）与 Pages 部署（run 31）均为 success，站点 <https://tulongzikun.github.io/personal_throne/> 返回 200。
 
@@ -119,10 +119,12 @@ CI（run 34）与 Pages 部署（run 31）均为 success，站点 <https://tulon
 
 **统一计划 P2（时间预算）：完成。** 做每件事都要花天数：训练 30 天、谋职 7 天、打听 3 天、拜会 2 天，贩货与搬迁按商路天数走——日历由引擎推进，贩货按**抵达日**价格成交，不再有瞬移套利。行动力从「所有动作的配额」缩成「注意力」：每月 3 点，只约束当面周旋与打听，赶路、训练、休息都不再看它；顶栏读数改为「本月剩 N 天」。看门狗：`fnv1a64` 换成 32 位半字手算（结果逐位不变），100 年模拟回到 3.5 s。基线见 [development-plan.md §8.50](development-plan.md)。
 
+**统一计划 P3（议程与计划）：完成。** 左栏「建议事项」退场，换成「本月处境」：每月 3 条紧急议程 + 2 条背景议程，每条写明还剩几天、花几铜、赌不赌属性，过期会把后果落在实体上（地区更乱、钱袋变空、上司记一笔）；「我的计划」可开 7 种长线工程（3–6 阶段、最多同时 2 条），「可做的事」列几条随时能做的小时。求解器删掉，玩家自己决定做什么。存档升到 v13；月报「接下来」会点出最紧的议程。盲玩 bot 10 年完成 4 个计划（验收 ≥2）。基线见 [development-plan.md §8.51](development-plan.md)。
+
 **在线试玩**：<https://tulongzikun.github.io/personal_throne/>（GitHub Pages，发布 `release/index.html`）。
 离线也可以直接双击 `release/index.html`。
 
-**验收**：场景 A–F、存档版本链（v1→v12，`SAVE_FORMAT_VERSION = 12`）与战争段见 `docs/acceptance.md`；
+**验收**：场景 A–F、存档版本链（v1→v13，`SAVE_FORMAT_VERSION = 13`）与战争段见 `docs/acceptance.md`；
 结构评审与待整改项见 [docs/architecture-review-2026-11-20.md](docs/architecture-review-2026-11-20.md)。
 
 **尚未完成**：多军团与战线、战役地形修正；四种地图图层（M5 只做了单层地形）；神权/部落/商邦的政体差异未进入决策公式；

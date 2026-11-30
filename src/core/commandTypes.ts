@@ -2,6 +2,7 @@
  * 命令的类型定义。命令是纯数据：既能由 UI 直接构造，也能写进存档与回放。
  */
 
+import type { SchemeKind } from './schema/agenda';
 import type {
   CharacterId,
   CountryId,
@@ -63,6 +64,12 @@ export type Command =
   /** 对挂起的玩家事件做出抉择；不传 choiceId 表示按效用择优。 */
   | (CommandBase & { kind: 'choose'; choiceId?: string })
   | (CommandBase & { kind: 'end_month' })
+  /** P3：回应一条议程（选项里写明要花几天/多少钱）。 */
+  | (CommandBase & { kind: 'resolve_agenda'; agendaId: string; optionId: string })
+  /** P3：开一个长线计划。 */
+  | (CommandBase & { kind: 'start_scheme'; scheme: SchemeKind; regionId: RegionId })
+  /** P3：推进一个计划一阶段。 */
+  | (CommandBase & { kind: 'advance_scheme'; schemeId: string })
   | (CommandBase & { kind: 'declare_war'; targetCountryId: CountryId })
   | (CommandBase & { kind: 'offer_peace'; targetCountryId: CountryId })
   | (CommandBase & { kind: 'levy_army'; units: number })

@@ -46,6 +46,7 @@ import {
 } from './commands/personal';
 import { declareWarCmd, levyArmy, marchArmy, offerPeace } from './commands/military';
 import { lobby, seekOffice } from './commands/politics';
+import { advanceSchemeCmd, resolveAgenda, startSchemeCmd } from './commands/agenda';
 
 /**
  * 类型与校验工具在这里转出，保持既有 import 路径不变。
@@ -179,6 +180,12 @@ export function applyCommand(
     case 'end_month':
       // 结束本月要推进日历，由引擎自己处理；走到这里说明调用方绕过了 dispatch。
       return fail('结束本月必须经由引擎推进');
+    case 'resolve_agenda':
+      return resolveAgenda(state, command, content);
+    case 'start_scheme':
+      return startSchemeCmd(state, command);
+    case 'advance_scheme':
+      return advanceSchemeCmd(state, command);
     default: {
       const exhaustive: never = command;
       return fail(`未知命令 ${(exhaustive as { kind?: string }).kind ?? '?'}`);
@@ -190,6 +197,12 @@ export function describeCommand(command: Command): string {
   switch (command.kind) {
     case 'end_month':
       return '结束本月';
+    case 'resolve_agenda':
+      return '回应议程';
+    case 'start_scheme':
+      return `开一个计划：${command.scheme}`;
+    case 'advance_scheme':
+      return '推进计划';
     case 'invest':
       return `投资 ${command.amount}`;
     case 'recruit':

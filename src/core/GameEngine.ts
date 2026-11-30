@@ -56,6 +56,12 @@ import { settleMonthlyProduction } from '../systems/economy/ProductionSystem';
 import { settleMonthlyMarket } from '../systems/economy/MarketSystem';
 import { settleMonthlyTrade } from '../systems/economy/TradeSystem';
 import { settleMonthlyCharacters } from '../systems/character/CharacterSystem';
+import {
+  agendasOf,
+  expireAgendas,
+  generateAgendas,
+  schemesOf,
+} from '../systems/agenda/AgendaSystem';
 import { refreshMonthlyActions } from '../systems/character/Activity';
 import { settleMonthlyUpkeep } from '../systems/character/Upkeep';
 import { settleYearlyDemography } from '../systems/character/Demography';
@@ -175,6 +181,46 @@ export class GameEngine {
     if (!player) return 0;
     const region = this.state.regions[player.location.regionId];
     return influenceOf(this.state, player.id, region?.countryId ?? '');
+  }
+
+  /** P3：桌面上的议程（紧急在前、期限近的在前）。 */
+  agendas(): ReturnType<typeof agendasOf> {
+    return agendasOf(this.state);
+  }
+
+  /** P3：玩家的长线计划。 */
+  schemes(): ReturnType<typeof schemesOf> {
+    return schemesOf(this.state);
+  }
+
+  /** 月初补齐议程；开出来的事本身就是新闻。 */
+  private openMonthAgendas(day: number): void {
+    const opened = generateAgendas(this.state);
+    if (opened === 0) return;
+    const urgent = agendasOf(this.state).filter((agenda) => agenda.rank === 0);
+    this.record(
+      'agenda',
+      `${formatDate(day)} 这个月有 ${urgent.length} 件事等你拿主意`,
+      [{ kind: 'character', id: this.state.playerId }],
+      null,
+      urgent.map((agenda) => `${agenda.title}：${agenda.body}`).join(' / '),
+      'major',
+    );
+  }
+
+  /** 过期议程：世界往前走一步，并把这一步写进历史。 */
+  private settleAgendaExpiry(day: number): void {
+    for (const expired of expireAgendas(this.state, this.content)) {
+      const agenda = expired.agenda;
+      this.record(
+        'agenda',
+        `${formatDate(day)} 你没能赶上：${agenda.title}`,
+        [{ kind: 'character', id: this.state.playerId }],
+        null,
+        `${agenda.expiryNote}。${agenda.body}`,
+        'major',
+      );
+    }
   }
 
   /** 状态指纹：确定性回归与存档校验用。 */
@@ -339,6 +385,9 @@ export class GameEngine {
   /* ---------------------------------------------------------------- */
 
   private settleDay(day: number): void {
+    // P3：月初开出这个月的议程（3 紧急 + 2 背景）；每天检查有没有过期的。
+    if (toDateParts(day).dayOfMonth === 1) this.openMonthAgendas(day);
+    this.settleAgendaExpiry(day);
     this.fireDueEvents(day);
     for (const point of settlementPoints(day)) {
       this.settlePhase(point);
@@ -817,7 +866,8 @@ export class GameEngine {
       | 'milestone'
       | 'death'
       | 'war'
-      | 'month',
+      | 'month'
+      | 'agenda',
     summary: string,
     refs: readonly { kind: string; id: string }[],
     causeEventId: string | null = null,
