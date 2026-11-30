@@ -13,7 +13,7 @@
       ]
     },
     "risk": {
-      "lambda0": 0.06,
+      "lambda0": 0.25,
       "terms": [
         {
           "path": "warExhaustion",
@@ -54,7 +54,7 @@
       ]
     },
     "risk": {
-      "lambda0": 0.05,
+      "lambda0": 0.25,
       "terms": [
         {
           "path": "warExhaustion",
@@ -100,7 +100,7 @@
       ]
     },
     "risk": {
-      "lambda0": 0.05,
+      "lambda0": 0.25,
       "terms": [
         {
           "path": "warExhaustion",

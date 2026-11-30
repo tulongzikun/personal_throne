@@ -208,7 +208,7 @@
       ]
     },
     "risk": {
-      "lambda0": 0.0015,
+      "lambda0": 0.12,
       "terms": []
     },
     "cooldownDays": 396,
@@ -248,7 +248,7 @@
       ]
     },
     "risk": {
-      "lambda0": 0.003,
+      "lambda0": 0.12,
       "terms": [
         {
           "path": "policies.tariffRate",
@@ -765,7 +765,9 @@
     "id": "ev_country_vale_avalanche",
     "domain": "country",
     "scope": "country",
-    "when": { "countryId": "c_highvale" },
+    "when": {
+      "countryId": "c_highvale"
+    },
     "conditions": {
       "all": [
         {
@@ -781,7 +783,7 @@
       ]
     },
     "risk": {
-      "lambda0": 0.008,
+      "lambda0": 0.12,
       "terms": [
         {
           "path": "policies.regulation",

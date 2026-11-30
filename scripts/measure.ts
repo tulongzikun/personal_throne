@@ -98,6 +98,7 @@ function moneyOf(state: WorldState): MoneyMeasure {
     deposits,
     debt,
     priceDeviation: markets === 0 ? 0 : deviation / markets,
+    growth: 0,
   };
 }
 
