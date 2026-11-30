@@ -282,7 +282,7 @@ export function gift(state: WorldState, command: CommandOf<'gift'>): CommandResu
   };
 }
 
-export function gossip(state: WorldState, _command: CommandOf<'gossip'>): CommandResult {
+export function gossip(state: WorldState, command: CommandOf<'gossip'>): CommandResult {
   const blocked = actionBlocker(state, state.playerId);
   if (blocked) return fail(blocked);
   const player = state.characters[state.playerId]!;
@@ -294,13 +294,46 @@ export function gossip(state: WorldState, _command: CommandOf<'gossip'>): Comman
   const cap = 3 + Math.floor((player.attributes.perception ?? 10) / 3);
   if (insight < cap) player.skills.insight = insight + 1;
   spendAction(player, 1);
+  // P4：指定了对象时，打听升级该对象的情报确信度；否则沿用旧的泛泛闲话。
+  let intelNote = '';
+  let refs: { kind: string; id: string }[] = [];
+  if (command.scope && command.entityId && command.entityId !== player.id) {
+    const scope = command.scope;
+    const entityId = command.entityId;
+    const name =
+      scope === 'character'
+        ? state.characters[entityId]?.name
+        : scope === 'organization'
+          ? state.organizations[entityId]?.name
+          : scope === 'country'
+            ? state.countries[entityId]?.name
+            : state.regions[entityId]?.name;
+    // 20 铜与升级由 IntelSystem 负责；这里只扣钱并传名字，天数由引擎统一推进。
+    if (player.wealth >= 20) {
+      player.wealth -= 20;
+      const key = `${scope}:${entityId}`;
+      const current = state.intel[key];
+      const from = current?.certainty ?? 0;
+      const to = Math.min(2, from + 1) as 0 | 1 | 2;
+      state.intel[key] = {
+        scope,
+        entityId,
+        certainty: to,
+        updatedDay: state.clock.day,
+        note: `打听来的消息：${name ?? entityId}`,
+      };
+      if (to > from) state.stats.intelUpgrades += 1;
+      intelNote = `（${name ?? entityId} 的情报确信度 ${from}→${to}）`;
+      refs = [{ kind: scope, id: entityId }];
+    }
+  }
   return {
     ok: true,
     summary:
       names.length > 0
-        ? `你在市集上打听风声，听说${names.join('、')}最近有些麻烦（洞察 +${insight < cap ? 1 : 0}）`
-        : '你在市集上转了一圈，只听到些无关紧要的闲话',
-    refs: [],
+        ? `你在市集上打听风声，听说${names.join('、')}最近有些麻烦${intelNote}（洞察 +${insight < cap ? 1 : 0}）`
+        : `你在市集上转了一圈${intelNote || '，只听到些无关紧要的闲话'}`,
+    refs,
   };
 }
 

@@ -28,6 +28,8 @@ import { fail } from '../../core/commandHelpers';
 import { rollCheck } from '../character/Check';
 import { applyEffect } from '../../core/event/eventEffects';
 import type { WorldContent } from '../../core/WorldState';
+import { counterRival, rivalsOf, goalLabelOf } from '../rival/RivalSystem';
+import { gatherIntel } from '../rival/IntelSystem';
 
 export const URGENT_SLOTS = 3;
 export const BACKGROUND_SLOTS = 2;
@@ -373,11 +375,86 @@ function buildCandidates(state: WorldState, day: number): Candidate[] {
   const rng = new Random(`${state.meta.seed}:agenda:${day}`);
   const roll = makeRoller(rng);
   return [
+    ...rivalCandidates(state),
     ...worldCandidates(state, roll),
     ...ambitionCandidates(state, roll),
     ...familyCandidates(state, roll),
     ...officeCandidates(state, roll),
   ];
+}
+
+/** P4：对手得手后留一条「复仇」议程；进度过半时给一条「有人盯上你」的背景议程。 */
+function rivalCandidates(state: WorldState): Candidate[] {
+  const result: Candidate[] = [];
+  for (const rival of rivalsOf(state)) {
+    const actor = state.characters[rival.characterId];
+    if (!actor?.alive) continue;
+    const from = { scope: 'character' as const, id: rival.characterId, name: actor.name };
+    if (rival.victories > 0) {
+      result.push({
+        origin: 'rival',
+        from,
+        title: `向${actor.name}讨回公道`,
+        body: `${actor.name}上次抢走了你的${goalLabelOf(rival.goal)}。这件事还没完：这次你可以先下手。`,
+        dueIn: 24,
+        certainty: 2,
+        rank: 0,
+        expiry: [{ kind: 'add', path: 'legitimacy', value: -0.04 }],
+        expiryNote: `风声过去了，${actor.name}觉得你也不敢怎么样`,
+        options: [
+          {
+            id: 'counter',
+            label: '花一笔钱拆他的台',
+            days: 2,
+            ap: 1,
+            hint: `花 ${Math.max(15, Math.round((state.characters[state.playerId]?.wealth ?? 100) * 0.15))} 铜，对手进度 -0.15`,
+            cost: Math.max(
+              15,
+              Math.round((state.characters[state.playerId]?.wealth ?? 100) * 0.15),
+            ),
+            effects: [],
+          },
+          {
+            id: 'endure',
+            label: '记下这笔账，先做正事',
+            days: 0,
+            hint: '什么都不做，只留一条记忆',
+            effects: [],
+          },
+        ],
+      });
+    } else if (rival.progress >= 0.5) {
+      result.push({
+        origin: 'rival',
+        from,
+        title: `${actor.name}盯上了你`,
+        body: `有几条线索都指向${actor.name}：他正在张罗你的${goalLabelOf(rival.goal)}。要不要现在花点钱探一探？`,
+        dueIn: null,
+        certainty: 1,
+        rank: 1,
+        expiry: [],
+        expiryNote: '',
+        options: [
+          {
+            id: 'ask',
+            label: '花钱探听',
+            days: 1,
+            cost: 20,
+            hint: '花 20 铜，把这条消息变成确证',
+            effects: [],
+          },
+          {
+            id: 'wait',
+            label: '先看着',
+            days: 0,
+            hint: '不花钱，留着这条线索',
+            effects: [],
+          },
+        ],
+      });
+    }
+  }
+  return result;
 }
 
 /** 月初：把议程补齐到 3 紧急 + 2 背景。返回新开的条数。 */
@@ -522,6 +599,19 @@ export function resolveAgendaOption(
 
   const effects = success ? option.effects : (option.failureEffects ?? []);
   const changes = applyEffects(state, content, agenda.from, effects);
+  // P4：对手议程的两个选项需要真正作用于对手/情报系统，而不是只改数值路径。
+  if (agenda.origin === 'rival' && success) {
+    const rival = rivalsOf(state).find((item) => item.characterId === agenda.from.id);
+    if (rival) {
+      if (option.id === 'counter') {
+        const outcome = counterRival(state, rival.id);
+        if (outcome.summary) changes.push(outcome.summary);
+      } else if (option.id === 'ask') {
+        const outcome = gatherIntel(state, rng, 'character', rival.characterId);
+        if (outcome.summary) changes.push(outcome.summary);
+      }
+    }
+  }
   delete state.agendas[agenda.id];
   state.stats.agendasResolved += 1;
 

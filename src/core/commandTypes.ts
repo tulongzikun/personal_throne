@@ -91,7 +91,11 @@ export type Command =
     })
   | (CommandBase & { kind: 'seek_audience'; characterId: CharacterId })
   | (CommandBase & { kind: 'gift'; characterId: CharacterId; amount: number })
-  | (CommandBase & { kind: 'gossip' })
+  | (CommandBase & {
+      kind: 'gossip';
+      scope?: 'character' | 'organization' | 'country' | 'region';
+      entityId?: string;
+    })
   | (CommandBase & { kind: 'rest' })
   | (CommandBase & { kind: 'deposit'; orgId?: OrgId; amount: number })
   | (CommandBase & { kind: 'withdraw'; orgId?: OrgId; amount: number })

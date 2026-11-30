@@ -20,6 +20,7 @@ import type {
   RegionId,
 } from './ids';
 import type { Agenda, Scheme } from './agenda';
+import type { Intel, Rival } from './rival';
 import type { Organization } from './organization';
 
 export interface WorldMeta {
@@ -70,6 +71,12 @@ export interface WorldStats {
   schemesStarted: number;
   /** P3：走到终点的计划数。 */
   schemesCompleted: number;
+  /** P4：对手得手、情报升级、反制次数。 */
+  rivalVictories: number;
+  rivalMoves: number;
+  intelUpgrades: number;
+  intelDecays: number;
+  rivalCounters: number;
 }
 
 export interface Relation {
@@ -145,6 +152,12 @@ export interface WorldState {
   /** P3：议程/计划 id 的自增计数。 */
   agendaSeq: number;
   schemeSeq: number;
+  /** P4：对手 id 的自增计数。 */
+  rivalSeq: number;
+  /** P4：对手想要你手里的东西。 */
+  rivals: Record<string, Rival>;
+  /** P4：`scope:entityId` → 情报确信度。 */
+  intel: Record<string, Intel>;
   /** 契约 ID 序号，只增不减。 */
   contractSeq: number;
   /** NPC 新建组织 ID 序号，只增不减。 */

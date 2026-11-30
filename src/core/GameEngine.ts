@@ -81,6 +81,20 @@ import {
   settleMonthlyMilitary,
   settleMonthlyWar,
 } from '../systems/military/WarSystem';
+import {
+  counterRival,
+  goalLabelOf,
+  rivalsOf,
+  seedRivals,
+  tickRivals,
+} from '../systems/rival/RivalSystem';
+import {
+  cloudIntel,
+  decayIntel,
+  defaultIntelTarget,
+  gatherIntel,
+  intelKey,
+} from '../systems/rival/IntelSystem';
 
 /** 日常琐事：记进编年史但在"只看大事"里折叠起来。 */
 const ROUTINE_COMMANDS = new Set<string>(['rest', 'train', 'inspect_market']);
@@ -108,6 +122,8 @@ export class GameEngine {
     }
     // 给在位者补上配偶与子女：没有王朝就没有继承法可言。
     seedRulerDynasties(state, content);
+    // P4：播撒 3–6 个对手，让「有人想要你手里的东西」开局就成立。
+    seedRivals(state, this.rng);
   }
 
   /** 等待玩家抉择的事件（UI 用）。 */
@@ -193,6 +209,30 @@ export class GameEngine {
     return schemesOf(this.state);
   }
 
+  /** P4：对手与情报（只读）。 */
+  rivals(): ReturnType<typeof rivalsOf> {
+    return rivalsOf(this.state);
+  }
+
+  intel(scope: 'character' | 'organization' | 'country' | 'region', id: string) {
+    return this.state.intel[intelKey(scope, id)] ?? null;
+  }
+
+  /** P4：对某对象打听（升级情报），走命令流以保留单一写入口。 */
+  inspect(scope: 'character' | 'organization' | 'country' | 'region', id: string) {
+    return gatherIntel(this.state, this.rng, scope, id);
+  }
+
+  /** P4：反制对手（花自己 15% 的钱压低进度）。 */
+  counter(rivalId: string) {
+    return counterRival(this.state, rivalId);
+  }
+
+  /** P4：情报的默认打听对象（UI 用）。 */
+  defaultIntelTarget() {
+    return defaultIntelTarget(this.state);
+  }
+
   /** 月初补齐议程；开出来的事本身就是新闻。 */
   private openMonthAgendas(day: number): void {
     const opened = generateAgendas(this.state);
@@ -220,6 +260,45 @@ export class GameEngine {
         `${agenda.expiryNote}。${agenda.body}`,
         'major',
       );
+    }
+  }
+
+  /** P4：对手每日 tick；得手写历史、开复仇议程、暗着来降情报确信度。 */
+  private settleRivals(day: number): void {
+    for (const move of tickRivals(this.state, day, this.rng)) {
+      const rival = move.rival;
+      const actor = this.state.characters[rival.characterId];
+      const refs = [
+        { kind: 'character', id: rival.characterId },
+        { kind: 'character', id: this.state.playerId },
+      ];
+      this.record(
+        'milestone',
+        `${formatDate(day)} ${move.summary}`,
+        refs,
+        null,
+        actor
+          ? `${actor.name}图谋${goalLabelOf(rival.goal)}，进度 ${Math.round(move.progressAfter * 100)}%。`
+          : move.summary,
+        move.victory ? 'major' : 'minor',
+      );
+      // 暗着来：降低相关对象的情报确信度。
+      if (move.kind === 'covert' && rival.targetId) {
+        const scope = this.state.organizations[rival.targetId] ? 'organization' : 'character';
+        if (cloudIntel(this.state, scope, rival.targetId)) {
+          this.state.stats.intelDecays += 1;
+        }
+      }
+      if (move.victory) {
+        this.record(
+          'milestone',
+          `${formatDate(day)} ${actor?.name ?? '对手'}得手了：${goalLabelOf(rival.goal)}落到了对方手里`,
+          refs,
+          null,
+          '这件事记下了。你可以花一笔钱反制，也可以等一个复仇的机会。',
+          'major',
+        );
+      }
     }
   }
 
@@ -388,7 +467,10 @@ export class GameEngine {
     // P3：月初开出这个月的议程（3 紧急 + 2 背景）；每天检查有没有过期的。
     if (toDateParts(day).dayOfMonth === 1) this.openMonthAgendas(day);
     this.settleAgendaExpiry(day);
+    this.settleRivals(day);
     this.fireDueEvents(day);
+    // P4：90 天没人再提起的情报降一级（0 不再降）。
+    decayIntel(this.state, day);
     for (const point of settlementPoints(day)) {
       this.settlePhase(point);
     }

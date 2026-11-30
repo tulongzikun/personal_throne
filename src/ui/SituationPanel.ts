@@ -14,6 +14,13 @@ import type { UiDeps } from './context';
 import type { Agenda, Scheme, SchemeKind } from '../core/schema/agenda';
 import { agendasOf, MAX_SCHEMES, schemeSpec, schemesOf } from '../systems/agenda/AgendaSystem';
 import { daysLeftInMonth } from '../systems/character/CommandTime';
+import { rivalsOf } from '../systems/rival/RivalSystem';
+import {
+  defaultIntelTarget,
+  entityName,
+  intelViews,
+  renderValue,
+} from '../systems/rival/IntelSystem';
 
 const SCHEME_CHOICES: readonly { kind: SchemeKind; label: string }[] = [
   { kind: 'shop', label: '盘间铺子' },
@@ -28,6 +35,7 @@ export class SituationPanel {
   private readonly plans: HTMLElement;
   private readonly actions: HTMLElement;
   private readonly subtitle: HTMLElement;
+  private readonly intel: HTMLElement;
 
   constructor(host: HTMLElement, deps: UiDeps) {
     this.host = host;
@@ -42,7 +50,8 @@ export class SituationPanel {
     this.situation = el('div', 'situation__list');
     this.plans = el('div', 'situation__plans');
     this.actions = el('div', 'situation__actions');
-    card.append(head, this.situation, this.plans, this.actions);
+    this.intel = el('div', 'situation__intel');
+    card.append(head, this.situation, this.plans, this.actions, this.intel);
     this.host.append(card);
   }
 
@@ -55,6 +64,61 @@ export class SituationPanel {
     this.renderSituation();
     this.renderPlans();
     this.renderActions();
+    this.renderIntel();
+  }
+
+  /** P4：对手与情报（确信度 0 区间 / 2 精确）；打听按钮直接作用于指定对象。 */
+  private renderIntel(): void {
+    const state = this.deps.state();
+    this.intel.replaceChildren(el('h3', 'situation__subtitle', '谁在盯着你 · 你知道多少'));
+    const rivals = rivalsOf(state).slice(0, 3);
+    const list = el('div', 'intel__list');
+    for (const rival of rivals) {
+      const actor = state.characters[rival.characterId];
+      if (!actor?.alive) continue;
+      const row = el('div', 'intel__row');
+      row.append(
+        el('span', 'intel__name', actor.name),
+        el(
+          'span',
+          'intel__detail',
+          `图谋进度 ${Math.round(rival.progress * 100)}% · ${rival.victories > 0 ? '得手过' : '还没得手'}`,
+        ),
+      );
+      list.append(row);
+    }
+    this.intel.append(list);
+
+    const views = intelViews(state).slice(0, 3);
+    const known = el('div', 'intel__list');
+    if (views.length === 0) {
+      known.append(
+        el('p', 'situation__quiet', '还没有摸清谁的底细。花钱打听，消息会从传闻变成确证。'),
+      );
+    }
+    for (const view of views) {
+      const row = el('div', 'intel__row');
+      row.append(
+        el('span', 'intel__name', view.name),
+        el('span', 'intel__detail', `${renderValue(100, view.certainty)} · ${view.note}`),
+      );
+      known.append(row);
+    }
+    this.intel.append(known);
+
+    const target = defaultIntelTarget(state);
+    const button = el(
+      'button',
+      'btn btn--small',
+      `打听 ${entityName(state, target.scope, target.entityId)}`,
+    );
+    button.type = 'button';
+    button.title = '3 天 · 20 铜 · 1 点行动力';
+    button.addEventListener('click', () => {
+      this.deps.dispatch({ kind: 'gossip', scope: target.scope, entityId: target.entityId });
+      this.deps.refresh();
+    });
+    this.intel.append(button);
   }
 
   private renderSituation(): void {

@@ -333,6 +333,8 @@ export function createWorld(content: WorldContent, options: CreateWorldOptions):
     pendingChoices: [],
     agendas: {},
     schemes: {},
+    rivals: {},
+    intel: {},
     inspections: {},
     rngCounters: {},
     cooldowns: {},
@@ -340,6 +342,7 @@ export function createWorld(content: WorldContent, options: CreateWorldOptions):
     scheduleSeq: 0,
     agendaSeq: 0,
     schemeSeq: 0,
+    rivalSeq: 0,
     contractSeq: 0,
     orgSeq: 0,
     characterSeq: 0,
@@ -370,6 +373,11 @@ export function createWorld(content: WorldContent, options: CreateWorldOptions):
       agendasExpired: 0,
       schemesStarted: 0,
       schemesCompleted: 0,
+      rivalVictories: 0,
+      rivalMoves: 0,
+      intelUpgrades: 0,
+      intelDecays: 0,
+      rivalCounters: 0,
     },
   };
 }

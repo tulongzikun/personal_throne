@@ -17,7 +17,7 @@
 ## 当前状态
 
 **版本 2.0.0（2026-11-20）。M0–M7 全部完成。** 规模：**7 国 / 14 地区 / 21 组织 / 54 人物 / 90 条事件**；
-44 个测试文件 / 261 个用例；`release/index.html` 420,784 字节（体积预算 26.8%）；
+45 个测试文件 / 267 个用例；`release/index.html` 431,622 字节（体积预算 27.4%）；
 100 年无界面快进 3.33–3.77 s（8 次采样，D7 预算：14 区 < 4.0 s）、状态哈希稳定。
 CI（run 34）与 Pages 部署（run 31）均为 success，站点 <https://tulongzikun.github.io/personal_throne/> 返回 200。
 
@@ -121,10 +121,12 @@ CI（run 34）与 Pages 部署（run 31）均为 success，站点 <https://tulon
 
 **统一计划 P3（议程与计划）：完成。** 左栏「建议事项」退场，换成「本月处境」：每月 3 条紧急议程 + 2 条背景议程，每条写明还剩几天、花几铜、赌不赌属性，过期会把后果落在实体上（地区更乱、钱袋变空、上司记一笔）；「我的计划」可开 7 种长线工程（3–6 阶段、最多同时 2 条），「可做的事」列几条随时能做的小时。求解器删掉，玩家自己决定做什么。存档升到 v13；月报「接下来」会点出最紧的议程。盲玩 bot 10 年完成 4 个计划（验收 ≥2）。基线见 [development-plan.md §8.51](development-plan.md)。
 
+**统一计划 P4（对手与情报）：完成。** 开局 3–6 个对手按各自的 `rival:${id}` 流行动：每月可能明着出手、暗中使坏，或只是观望；cunning 越高越爱明/暗动手，12 个月内必有一次得手。得手后桌上会出现「向X讨回公道」的紧急议程，反制要花 15% 家底；进度过半时还能开「摸清底细」的议程。情报分 0/1/2 三级，从「说不准」的区间到精确数字，只能靠花钱、花 3 天、按洞察掷骰的「打听」升级，90 天不闻不问会淡忘。存档升到 v14。基线见 [development-plan.md §8.52](development-plan.md)。
+
 **在线试玩**：<https://tulongzikun.github.io/personal_throne/>（GitHub Pages，发布 `release/index.html`）。
 离线也可以直接双击 `release/index.html`。
 
-**验收**：场景 A–F、存档版本链（v1→v13，`SAVE_FORMAT_VERSION = 13`）与战争段见 `docs/acceptance.md`；
+**验收**：场景 A–F、存档版本链（v1→v14，`SAVE_FORMAT_VERSION = 14`）与战争段见 `docs/acceptance.md`；
 结构评审与待整改项见 [docs/architecture-review-2026-11-20.md](docs/architecture-review-2026-11-20.md)。
 
 **尚未完成**：多军团与战线、战役地形修正；四种地图图层（M5 只做了单层地形）；神权/部落/商邦的政体差异未进入决策公式；
