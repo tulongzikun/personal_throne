@@ -12,6 +12,7 @@
  * 花一笔钱和一段时间；走完写进历史，并给所在地区留下一点长期影响。
  */
 
+import { petitionCandidates } from './petitions';
 import type {
   Agenda,
   AgendaFrom,
@@ -438,6 +439,7 @@ function buildCandidates(state: WorldState, day: number): Candidate[] {
     ...ambitionCandidates(state, roll),
     ...familyCandidates(state, roll),
     ...officeCandidates(state, roll),
+    ...petitionCandidates(state, roll),
   ];
 }
 

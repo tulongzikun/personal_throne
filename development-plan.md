@@ -1739,3 +1739,11 @@ checkout → pnpm/action-setup → setup-node 22 → pnpm install --frozen-lockf
 5. `followUps.eventId` 必须存在、选项 id 不重复、`kind` 只能是 `add / mul / set / schedule / merge / stat`。
 
 当前基线：**6 个文件 / 90 条事件（11 条带选项）/ 0 个错误**。坏内容自检见 `tests/content-lint.test.ts`（临时目录构造 7 类违规，逐条断言能报出来）。
+
+### 8.56.2 请愿模板 × 槽位（P8 下第二步，2026-11-30）
+
+`src/systems/agenda/petitions.ts`：**15 种「要什么」× 4 种「谁来说」= 60 个模板**，按 14 个地区实例化 **840 条**请愿；每月抽 2 条（`Random(seed:agenda:day)` 驱动，同种子可复现），排在既有候选之后。
+
+- 每条请愿带：标题「{地区}的{谁}」、正文「{语气}：{地区}的{谁}{需求}」、期限 20–70 天、到期后果写在地区上（安定/声望/健康），两个选项（花时间/花钱/掷骰三选二），hint 只写事实不写推荐。
+- 规模断言：`tests/petitions.test.ts` 4 例——模板 ≥60、实例 ≥200（实际 840）、每条正文 ≤60 字、标题 ≤16 字、选项 ≤12 字、期限 >0、选项 ≥2；每月 ≤2 条且不重复；12 个月内确实摆上桌。
+- 全量：**52 文件 / 298 例**绿；内容 lint 仍 0 错误；`release/index.html` **476,946 字节（30.3%）**。
