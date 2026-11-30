@@ -12,7 +12,7 @@
  * 再乘以产能权重得到市场份额（`market.shareByOrg`，份额和 ≈ 1）。
  */
 
-import { ledgerBurn, ledgerMint } from '../../core/MoneyLedger';
+import { ledgerBurn, ledgerLeak, ledgerMint } from '../../core/MoneyLedger';
 import type { OrgId, WorldContent, WorldState } from '../../core/WorldState';
 import { marketKeyOf, sortedIds } from '../../core/WorldState';
 import { careerSalary } from '../character/SkillEffects';
@@ -119,7 +119,10 @@ export function settleMonthlyFinance(state: WorldState, content: WorldContent): 
       unpaid = totalWages - net;
       wagesPaid = net;
     }
-    org.cash = Math.max(0, net - wagesPaid);
+    const closing = net - wagesPaid;
+    // 现金不能为负：兜不住的缺口在账上直接抹平，是真实的货币销毁点。
+    if (closing < 0) ledgerBurn('deficit', -closing);
+    org.cash = Math.max(0, closing);
     org.unpaidWages += unpaid;
     org.liabilities += unpaid + arrears;
 
@@ -174,6 +177,7 @@ export function settleMonthlyFinance(state: WorldState, content: WorldContent): 
       const invest = Math.min(Math.round(org.cash - buffer), assetRoom);
       org.cash -= invest;
       org.assets += invest;
+      ledgerLeak('assets', invest);
     }
 
     // 分红：盈利且现金厚于三个月工资时，把当月净利润的 30% 按股份分给在世股东。

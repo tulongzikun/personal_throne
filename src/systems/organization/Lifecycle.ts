@@ -10,6 +10,7 @@
  * 本模块只改状态，返回的 `events` 由 GameEngine 写入 History（审计可追溯）。
  */
 
+import { ledgerBurn } from '../../core/MoneyLedger';
 import type { OrgId, SettleContext, WorldContent, WorldState } from '../../core/WorldState';
 import { sortedIds } from '../../core/WorldState';
 import { equityOf } from './Finance';
@@ -213,6 +214,9 @@ export function liquidate(
   }
 
   const debtLoss = Math.max(0, org.liabilities - creditorPaid);
+  // 清算时剩下的现金与资产不再属于任何人：这是真实的货币销毁点。
+  ledgerBurn('dissolve', org.cash);
+  ledgerBurn('dissolveAssets', org.assets);
   org.cash = 0;
   org.assets = 0;
   org.liabilities = 0;

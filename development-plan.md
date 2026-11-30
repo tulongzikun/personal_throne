@@ -1778,3 +1778,5 @@ checkout → pnpm/action-setup → setup-node 22 → pnpm install --frozen-lockf
 新增 `src/core/MoneyLedger.ts`（只记数、不动钱）与 `scripts/money-audit.ts`（`pnpm money:audit`），在 `Finance` 与 `TradeSystem` 的四处记账点上打点。3 年 demo 实测：铸造 retail 955,866 / wholesale 95,279，销毁 material 286,779 / admin 88,560 / interest 18,244 / shipment 56，账本净增 +657,506，而现金口径 M2 只增 +274,013——差额 383,493 就是「现金变成资产、国家支出、遗产核销」等尚未记账的漏点清单，下一步按这张表逐个接。
 
 补记 `CountrySystem` 的公共工程与无主债务两处销毁后（70,383 + 14,428），未解释差额从 383,493 降到 298,682；剩下的大头是「现金变成存货/组织资产」这类口径差异，不是销毁，下一轮用 `ledgerLeak` 单独列出。
+
+再把「现金转存货/资产」记成 `ledgerLeak`（stock 78,728、assets 9,633）后，未解释差额降到 **210,321**；组织破产清算与负现金兜底在 3 年 demo 里都没有触发（未记到账），说明剩下这 21 万还在国家开支或工资侧的转移没对齐，下一轮按同一张表继续收。

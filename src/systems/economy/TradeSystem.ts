@@ -10,7 +10,7 @@
  */
 
 import type { OrgId, RegionId, TradeFlow, WorldContent, WorldState } from '../../core/WorldState';
-import { ledgerBurn, ledgerMint } from '../../core/MoneyLedger';
+import { ledgerLeak, ledgerMint } from '../../core/MoneyLedger';
 import { marketKeyOf, sortedIds } from '../../core/WorldState';
 import { priceOf } from '../economy/MarketSystem';
 
@@ -64,7 +64,7 @@ export function settleShipments(state: WorldState, content: WorldContent): Shipm
       const pay = Math.min(owner?.cash ?? 0, tariff);
       if (owner) {
         owner.cash -= pay;
-        ledgerBurn('shipment', pay);
+        ledgerLeak('shipment', pay);
         owner.liabilities += tariff - pay;
         owner.lastMonthTariff += tariff;
       }
@@ -172,6 +172,7 @@ function planFlows(state: WorldState, content: WorldContent): TradeFlow[] {
 
         if (owner) {
           owner.cash -= purchase + transportCost;
+          ledgerLeak('stock', purchase + transportCost);
           owner.tradeInvestment += purchase;
           owner.tradeCost += purchase + transportCost;
           owner.lastMonthTransport += transportCost;
