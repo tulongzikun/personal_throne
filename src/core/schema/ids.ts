@@ -18,7 +18,7 @@ export type ArmyId = string;
 
 export type EntityId = string;
 
-export const SCHEMA_VERSION = 14;
+export const SCHEMA_VERSION = 15;
 
 /* ------------------------------------------------------------------ */
 /* 人物档案（schema，M4）                                               */

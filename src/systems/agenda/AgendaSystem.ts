@@ -30,6 +30,12 @@ import { applyEffect } from '../../core/event/eventEffects';
 import type { WorldContent } from '../../core/WorldState';
 import { counterRival, rivalsOf, goalLabelOf } from '../rival/RivalSystem';
 import { gatherIntel } from '../rival/IntelSystem';
+import {
+  pledgeCandidates,
+  criticalHealthCandidates,
+  pledgesOf,
+  resolvePledge,
+} from '../pledge/PledgeSystem';
 
 export const URGENT_SLOTS = 3;
 export const BACKGROUND_SLOTS = 2;
@@ -370,12 +376,45 @@ function officeCandidates(state: WorldState, roll: () => number): Candidate[] {
   ];
 }
 
+/** P5：债务催收与重病议程，转成议程系统内部使用的候选。 */
+function pledgeAgendaCandidates(state: WorldState): Candidate[] {
+  return pledgeCandidates(state).map(({ agenda }) => ({
+    origin: 'pledge' as const,
+    from: agenda.from,
+    title: agenda.title,
+    body: agenda.body,
+    dueIn: agenda.dueDay === null ? null : agenda.dueDay - state.clock.day,
+    expiry: agenda.expiry,
+    expiryNote: agenda.expiryNote,
+    options: agenda.options,
+    certainty: agenda.certainty,
+    rank: agenda.rank,
+  }));
+}
+
+function healthAgendaCandidates(state: WorldState): Candidate[] {
+  return criticalHealthCandidates(state).map(({ agenda }) => ({
+    origin: 'health' as const,
+    from: agenda.from,
+    title: agenda.title,
+    body: agenda.body,
+    dueIn: agenda.dueDay === null ? null : agenda.dueDay - state.clock.day,
+    expiry: agenda.expiry,
+    expiryNote: agenda.expiryNote,
+    options: agenda.options,
+    certainty: agenda.certainty,
+    rank: agenda.rank,
+  }));
+}
+
 /** 本月应当摆出来的议程（按来源顺序，紧急与背景各自有上限）。 */
 function buildCandidates(state: WorldState, day: number): Candidate[] {
   const rng = new Random(`${state.meta.seed}:agenda:${day}`);
   const roll = makeRoller(rng);
   return [
     ...rivalCandidates(state),
+    ...pledgeAgendaCandidates(state),
+    ...healthAgendaCandidates(state),
     ...worldCandidates(state, roll),
     ...ambitionCandidates(state, roll),
     ...familyCandidates(state, roll),
@@ -599,6 +638,24 @@ export function resolveAgendaOption(
 
   const effects = success ? option.effects : (option.failureEffects ?? []);
   const changes = applyEffects(state, content, agenda.from, effects);
+  // P5：债务议程要真正结清/展期/违约，而不是只改数值路径。
+  if (agenda.origin === 'pledge') {
+    const pledge = pledgesOf(state).find(
+      (item) => state.characters[item.to]?.name === agenda.from.name,
+    );
+    if (pledge) {
+      const how = option.id === 'fulfil' ? 'fulfil' : option.id === 'extend' ? 'extend' : 'default';
+      const outcome = resolvePledge(state, pledge.id, how);
+      if (outcome.ok) changes.push(outcome.summary);
+      else
+        return {
+          ok: false,
+          error: outcome.summary,
+          changes: [],
+          agendaId,
+        };
+    }
+  }
   // P4：对手议程的两个选项需要真正作用于对手/情报系统，而不是只改数值路径。
   if (agenda.origin === 'rival' && success) {
     const rival = rivalsOf(state).find((item) => item.characterId === agenda.from.id);

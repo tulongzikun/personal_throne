@@ -33,6 +33,7 @@ const FIXED_DAYS: Readonly<Record<string, number>> = {
   restructure: 10,
   recruit: 3,
   take_loan: 3,
+  pledge: 2,
   break_contract: 1,
   sign_contract: 1,
   open_route: 3,

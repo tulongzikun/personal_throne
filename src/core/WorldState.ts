@@ -335,6 +335,10 @@ export function createWorld(content: WorldContent, options: CreateWorldOptions):
     schemes: {},
     rivals: {},
     intel: {},
+    pledges: {},
+    pledgeSeq: 0,
+    credit: 70,
+    debtSinceDay: 0,
     inspections: {},
     rngCounters: {},
     cooldowns: {},
@@ -378,6 +382,10 @@ export function createWorld(content: WorldContent, options: CreateWorldOptions):
       intelUpgrades: 0,
       intelDecays: 0,
       rivalCounters: 0,
+      pledgesFulfilled: 0,
+      pledgesDefaulted: 0,
+      pledgesExtended: 0,
+      healthWarnings: 0,
     },
   };
 }

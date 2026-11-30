@@ -21,6 +21,7 @@ import {
   intelViews,
   renderValue,
 } from '../systems/rival/IntelSystem';
+import { healthOutlook, pledgesOf } from '../systems/pledge/PledgeSystem';
 
 const SCHEME_CHOICES: readonly { kind: SchemeKind; label: string }[] = [
   { kind: 'shop', label: '盘间铺子' },
@@ -36,6 +37,7 @@ export class SituationPanel {
   private readonly actions: HTMLElement;
   private readonly subtitle: HTMLElement;
   private readonly intel: HTMLElement;
+  private readonly safety: HTMLElement;
 
   constructor(host: HTMLElement, deps: UiDeps) {
     this.host = host;
@@ -51,7 +53,8 @@ export class SituationPanel {
     this.plans = el('div', 'situation__plans');
     this.actions = el('div', 'situation__actions');
     this.intel = el('div', 'situation__intel');
-    card.append(head, this.situation, this.plans, this.actions, this.intel);
+    this.safety = el('div', 'situation__safety');
+    card.append(head, this.safety, this.situation, this.plans, this.actions, this.intel);
     this.host.append(card);
   }
 
@@ -61,10 +64,29 @@ export class SituationPanel {
     this.subtitle.textContent = player
       ? `本月还剩 ${daysLeftInMonth(state)} 天 · 现金 ${player.wealth} 铜`
       : '这一局已经没有可做的事了';
+    this.renderSafety();
     this.renderSituation();
     this.renderPlans();
     this.renderActions();
     this.renderIntel();
+  }
+
+  /** P5：信用、最紧的一笔债、健康归零前的倒计时——把压力摆在明面上。 */
+  private renderSafety(): void {
+    const state = this.deps.state();
+    const player = state.characters[state.playerId];
+    this.safety.replaceChildren();
+    if (!player) return;
+    const rows: string[] = [`信用 ${state.credit}`];
+    const due = pledgesOf(state)[0];
+    if (due) {
+      rows.push(
+        `欠${state.characters[due.to]?.name ?? due.to}的${due.note}，剩 ${Math.max(0, due.dueDay - state.clock.day)} 天`,
+      );
+    }
+    const outlook = healthOutlook(state);
+    if (outlook) rows.push(outlook);
+    this.safety.append(el('p', 'situation__safety-line', rows.join(' · ')));
   }
 
   /** P4：对手与情报（确信度 0 区间 / 2 精确）；打听按钮直接作用于指定对象。 */

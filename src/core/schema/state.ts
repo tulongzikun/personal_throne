@@ -21,6 +21,7 @@ import type {
 } from './ids';
 import type { Agenda, Scheme } from './agenda';
 import type { Intel, Rival } from './rival';
+import type { Pledge } from './pledge';
 import type { Organization } from './organization';
 
 export interface WorldMeta {
@@ -77,6 +78,11 @@ export interface WorldStats {
   intelUpgrades: number;
   intelDecays: number;
   rivalCounters: number;
+  /** P5：履约/违约/展期次数与健康预警次数。 */
+  pledgesFulfilled: number;
+  pledgesDefaulted: number;
+  pledgesExtended: number;
+  healthWarnings: number;
 }
 
 export interface Relation {
@@ -158,6 +164,14 @@ export interface WorldState {
   rivals: Record<string, Rival>;
   /** P4：`scope:entityId` → 情报确信度。 */
   intel: Record<string, Intel>;
+  /** P5：玩家签下的承诺/债务。 */
+  pledges: Record<string, Pledge>;
+  /** P5：承诺 id 自增计数。 */
+  pledgeSeq: number;
+  /** P5：玩家信用 0–100。 */
+  credit: number;
+  /** P5：玩家身家转负的起始日（0 = 未负债）。 */
+  debtSinceDay: number;
   /** 契约 ID 序号，只增不减。 */
   contractSeq: number;
   /** NPC 新建组织 ID 序号，只增不减。 */

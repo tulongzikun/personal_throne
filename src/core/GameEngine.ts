@@ -95,6 +95,7 @@ import {
   gatherIntel,
   intelKey,
 } from '../systems/rival/IntelSystem';
+import { expirePledges, settleDebtPressure, warnBeforeDeath } from '../systems/pledge/PledgeSystem';
 
 /** 日常琐事：记进编年史但在"只看大事"里折叠起来。 */
 const ROUTINE_COMMANDS = new Set<string>(['rest', 'train', 'inspect_market']);
@@ -461,13 +462,53 @@ export class GameEngine {
     this.syncCounters();
   }
 
+  /** P5：承诺到期自动违约、负债满 90 天债主上门；都写历史，不凭空扣钱。 */
+  private settlePledges(day: number): void {
+    for (const expired of expirePledges(this.state)) {
+      this.record(
+        'pledge',
+        `${formatDate(day)} ${expired.outcome.summary}`,
+        [{ kind: 'character', id: this.state.playerId }],
+        null,
+        `${expired.pledge.note}到期没还，${expired.outcome.summary}。`,
+        expired.outcome.deltaCredit < 0 ? 'major' : 'minor',
+      );
+    }
+    if (settleDebtPressure(this.state, day)) {
+      this.record(
+        'pledge',
+        `${formatDate(day)} 债主上门：欠债超过 90 天，信用掉到 ${this.state.credit}`,
+        [{ kind: 'character', id: this.state.playerId }],
+        null,
+        '债主把最紧的一笔账提到了 7 天后。再不还，就该查封了。',
+        'major',
+      );
+    }
+  }
+
   /* ---------------------------------------------------------------- */
 
   private settleDay(day: number): void {
+    // P5：年初先写身体近况，年末才可能死——预警严格早于死亡。
+    const parts = toDateParts(day);
+    if (parts.month === 1 && parts.dayOfMonth === 1) {
+      for (const warning of warnBeforeDeath(this.state, this.rng)) {
+        this.record(
+          'milestone',
+          `${formatDate(day)} ${warning.summary}`,
+          [{ kind: 'character', id: warning.id }],
+          null,
+          null,
+          'minor',
+        );
+        this.state.stats.healthWarnings += 1;
+      }
+    }
     // P3：月初开出这个月的议程（3 紧急 + 2 背景）；每天检查有没有过期的。
-    if (toDateParts(day).dayOfMonth === 1) this.openMonthAgendas(day);
+    if (parts.dayOfMonth === 1) this.openMonthAgendas(day);
     this.settleAgendaExpiry(day);
     this.settleRivals(day);
+    this.settlePledges(day);
     this.fireDueEvents(day);
     // P4：90 天没人再提起的情报降一级（0 不再降）。
     decayIntel(this.state, day);
@@ -949,7 +990,8 @@ export class GameEngine {
       | 'death'
       | 'war'
       | 'month'
-      | 'agenda',
+      | 'agenda'
+      | 'pledge',
     summary: string,
     refs: readonly { kind: string; id: string }[],
     causeEventId: string | null = null,

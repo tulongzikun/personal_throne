@@ -17,7 +17,7 @@
 ## 当前状态
 
 **版本 2.0.0（2026-11-20）。M0–M7 全部完成。** 规模：**7 国 / 14 地区 / 21 组织 / 54 人物 / 90 条事件**；
-45 个测试文件 / 267 个用例；`release/index.html` 431,622 字节（体积预算 27.4%）；
+46 个测试文件 / 273 个用例；`release/index.html` 439,669 字节（体积预算 28.0%）；
 100 年无界面快进 3.33–3.77 s（8 次采样，D7 预算：14 区 < 4.0 s）、状态哈希稳定。
 CI（run 34）与 Pages 部署（run 31）均为 success，站点 <https://tulongzikun.github.io/personal_throne/> 返回 200。
 
@@ -123,10 +123,12 @@ CI（run 34）与 Pages 部署（run 31）均为 success，站点 <https://tulon
 
 **统一计划 P4（对手与情报）：完成。** 开局 3–6 个对手按各自的 `rival:${id}` 流行动：每月可能明着出手、暗中使坏，或只是观望；cunning 越高越爱明/暗动手，12 个月内必有一次得手。得手后桌上会出现「向X讨回公道」的紧急议程，反制要花 15% 家底；进度过半时还能开「摸清底细」的议程。情报分 0/1/2 三级，从「说不准」的区间到精确数字，只能靠花钱、花 3 天、按洞察掷骰的「打听」升级，90 天不闻不问会淡忘。存档升到 v14。基线见 [development-plan.md §8.52](development-plan.md)。
 
+**统一计划 P5（承诺、信用与失败线）：完成。** 欠债到期前 7 天自动上桌，按钮写明三条路：还 1.1 倍（信用 +3）、付 15% 展期一次（信用 −5）、认违约查封三分之一现金（信用 −15）；到期不理就强制违约，绝不悬账。信用低于 30 借不到钱，负债满 90 天债主上门把最紧一笔提前到 7 天后。健康低于 25 给出「大约还有 N 个月」；健康归零且 45 岁以上走「重病」议程（请医赌洞察 / 养病），45 岁前不进死亡判定，且致死之前年初必有身体预警。三 seed 破产率 20.8% / 18.5% / 18.5%。存档升到 v15。基线见 [development-plan.md §8.53](development-plan.md)。
+
 **在线试玩**：<https://tulongzikun.github.io/personal_throne/>（GitHub Pages，发布 `release/index.html`）。
 离线也可以直接双击 `release/index.html`。
 
-**验收**：场景 A–F、存档版本链（v1→v14，`SAVE_FORMAT_VERSION = 14`）与战争段见 `docs/acceptance.md`；
+**验收**：场景 A–F、存档版本链（v1→v15，`SAVE_FORMAT_VERSION = 15`）与战争段见 `docs/acceptance.md`；
 结构评审与待整改项见 [docs/architecture-review-2026-11-20.md](docs/architecture-review-2026-11-20.md)。
 
 **尚未完成**：多军团与战线、战役地形修正；四种地图图层（M5 只做了单层地形）；神权/部落/商邦的政体差异未进入决策公式；

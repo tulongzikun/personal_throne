@@ -3050,3 +3050,18 @@ select.input {
   color: var(--text-muted);
   text-align: right;
 }
+
+/* P5：信用、负债与健康预警 */
+.situation__safety {
+  margin: 8px 0 4px;
+  padding: 7px 9px;
+  border-left: 3px solid var(--accent, #b98b3f);
+  background: rgba(185, 139, 63, 0.08);
+}
+
+.situation__safety-line {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}

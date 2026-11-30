@@ -3,6 +3,7 @@
  */
 
 import type { SchemeKind } from './schema/agenda';
+import type { PledgeKind } from './schema/pledge';
 import type {
   CharacterId,
   CountryId,
@@ -102,7 +103,15 @@ export type Command =
   /** 赴宴：只能在首都使用，换取与统治者/大臣的关系。 */
   | (CommandBase & { kind: 'attend_court' })
   /** 考察市场：在异地花 1 点行动力，30 天内看得见该地实时价格。 */
-  | (CommandBase & { kind: 'inspect_market'; regionId: RegionId });
+  | (CommandBase & { kind: 'inspect_market'; regionId: RegionId })
+  /** P5：签下一笔承诺/借款；到期可在议程里还、展或违约。 */
+  | (CommandBase & {
+      kind: 'pledge';
+      to: CharacterId;
+      pledgeKind: PledgeKind;
+      amount: number;
+      dueDays: number;
+    });
 
 export type CommandKind = Command['kind'];
 

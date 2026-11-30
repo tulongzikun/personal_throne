@@ -4,7 +4,8 @@ import type { ChoiceCheck, Effect, EventDef } from './defs';
 import type { EntityId } from './ids';
 
 /** 议程从哪来；决定过期时世界往哪走一步。 */
-export type AgendaOrigin = 'debt' | 'rival' | 'office' | 'family' | 'ambition' | 'world';
+export type AgendaOrigin =
+  'debt' | 'pledge' | 'health' | 'rival' | 'office' | 'family' | 'ambition' | 'world';
 
 /** 一条议程给出的选项：耗时、代价、收益都写成事实，不写推荐。 */
 export interface AgendaOption {

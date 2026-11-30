@@ -31,6 +31,7 @@ import {
   sharePrice,
 } from '../../systems/organization/Shares';
 import { settleTravelEncounter } from '../../systems/region/RegionNews';
+import { createPledge } from '../../systems/pledge/PledgeSystem';
 import { marketKeyOf } from '../WorldState';
 import { SKILL_ATTRIBUTE, fail, isAmount, ownCountryOf, skillAttribute } from '../commandHelpers';
 
@@ -448,5 +449,23 @@ export function depositOrWithdraw(
     ok: true,
     summary: `你从${bank.name}取出 ${command.amount} 铜币`,
     refs: [{ kind: 'organization', id: bank.id }],
+  };
+}
+
+/** P5：签下承诺/借款。 */
+export function makePledge(state: WorldState, command: CommandOf<'pledge'>): CommandResult {
+  const outcome = createPledge(
+    state,
+    command.to,
+    command.pledgeKind,
+    command.amount,
+    command.dueDays,
+  );
+  if (!outcome.ok || !outcome.pledge) return fail(outcome.error ?? '承诺没谈成');
+  const creditor = state.characters[command.to]?.name ?? command.to;
+  return {
+    ok: true,
+    summary: `你同${creditor}立下${outcome.pledge.note}，${command.dueDays} 天后到期`,
+    refs: [{ kind: 'character', id: command.to }],
   };
 }

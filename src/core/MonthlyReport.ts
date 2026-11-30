@@ -8,6 +8,7 @@
 import type { WorldState } from './schema/state';
 import { DAYS_PER_MONTH } from './GameClock';
 import { monthlyUpkeep } from '../systems/character/Upkeep';
+import { healthOutlook, pledgesOf } from '../systems/pledge/PledgeSystem';
 
 export interface MonthlyReport {
   /** 结算所在的最后一天。 */
@@ -91,6 +92,9 @@ function pickLooming(state: WorldState, day: number): string[] {
   }
 
   if (player.health < 70) lines.push(`健康 ${player.health}，再硬撑下去就得躺下了`);
+  // P5：健康见底时给一个具体的月数，而不是抽象的「注意身体」。
+  const outlook = healthOutlook(state);
+  if (outlook) lines.push(outlook);
 
   const upkeep = monthlyUpkeep(player.wealth);
   if (player.wealth < upkeep * 2) {
@@ -106,6 +110,14 @@ function pickLooming(state: WorldState, day: number): string[] {
     .filter((item) => !item.extinct && item.rulerId === player.id)
     .sort((a, b) => a.id.localeCompare(b.id))[0];
   if (country) lines.push(`${country.name}的国库还剩 ${country.treasury} 铜，账要一笔一笔看`);
+
+  // P5：最紧的一笔债与当前信用——「压力」必须被看见。
+  const due = pledgesOf(state)[0];
+  if (due)
+    lines.push(
+      `欠${state.characters[due.to]?.name ?? due.to}的${due.note}，还剩 ${Math.max(0, due.dueDay - day)} 天`,
+    );
+  if (state.credit < 50) lines.push(`信用 ${state.credit}，低于 50 办事处处碰壁`);
 
   if (lines.length === 0) lines.push('眼下没有非做不可的事，可以按自己的节奏来');
   void day;

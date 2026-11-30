@@ -15,7 +15,8 @@ export type HistoryKind =
   | 'death'
   | 'war'
   | 'month'
-  | 'agenda';
+  | 'agenda'
+  | 'pledge';
 
 export interface HistoryRef {
   readonly type: string;

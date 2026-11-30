@@ -37,6 +37,7 @@ import {
   gift,
   gossip,
   inspectMarket,
+  makePledge,
   move,
   rest,
   seekAudience,
@@ -186,6 +187,8 @@ export function applyCommand(
       return startSchemeCmd(state, command);
     case 'advance_scheme':
       return advanceSchemeCmd(state, command);
+    case 'pledge':
+      return makePledge(state, command);
     default: {
       const exhaustive: never = command;
       return fail(`未知命令 ${(exhaustive as { kind?: string }).kind ?? '?'}`);
@@ -203,6 +206,8 @@ export function describeCommand(command: Command): string {
       return `开一个计划：${command.scheme}`;
     case 'advance_scheme':
       return '推进计划';
+    case 'pledge':
+      return `立下${command.pledgeKind}：${command.amount} 铜`;
     case 'invest':
       return `投资 ${command.amount}`;
     case 'recruit':
