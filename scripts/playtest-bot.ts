@@ -324,7 +324,9 @@ function main(): void {
     console.log(`成亲        ${run.married ? '成了' : '没成'}`);
     console.log(`子嗣        ${run.children} 人`);
     console.log(`传位        ${run.abdicated ? '已交班' : '没交班'}`);
-    console.log(`少东家      ${run.heirAlive ? '在世' : '已故'} · 合法性 ${(run.heirLegitimacy * 100).toFixed(0)}%`);
+    console.log(
+      `少东家      ${run.heirAlive ? '在世' : '已故'} · 合法性 ${(run.heirLegitimacy * 100).toFixed(0)}%`,
+    );
     console.log(`花掉的时间 ${run.daysSpent} 天`);
     return;
   }

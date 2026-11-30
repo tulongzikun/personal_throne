@@ -3152,3 +3152,101 @@ select.input {
   border-color: var(--danger);
   color: var(--danger);
 }
+
+/* P8 结算页 */
+.endgame-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.endgame-grade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #14110d;
+  background: #c8a24a;
+}
+.endgame-grade--s {
+  background: #f0d27a;
+}
+.endgame-grade--a {
+  background: #d8b25c;
+}
+.endgame-grade--d {
+  background: #8c7a5c;
+  color: #f3ead8;
+}
+.endgame-head__text {
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+.endgame-headline {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.endgame-block {
+  margin: 0 0 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.endgame-block__title {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+}
+.endgame-part {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+}
+.endgame-part__label {
+  color: var(--text-secondary);
+}
+.endgame-part__detail {
+  color: var(--text-muted);
+  text-align: right;
+}
+.endgame-part__bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: #241d15;
+  overflow: hidden;
+}
+.endgame-part__fill {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+.endgame-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.endgame-hint {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.endgame-letter {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--gold);
+  background: #1b1712;
+  font-size: 0.82rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  white-space: pre-line;
+}

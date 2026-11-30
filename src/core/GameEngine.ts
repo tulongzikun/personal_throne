@@ -107,6 +107,9 @@ import {
 } from '../systems/character/LineageSystem';
 import { relationLevel } from '../systems/character/Relations';
 import type { SuccessionKind } from './schema/lineage';
+import type { EndingKind, EndgameReport } from './schema/endgame';
+import { buildEndgame } from '../systems/endgame/Settlement';
+import { ENDING_KINDS } from './schema/endgame';
 
 /** 日常琐事：记进编年史但在"只看大事"里折叠起来。 */
 const ROUTINE_COMMANDS = new Set<string>(['rest', 'train', 'inspect_market']);
@@ -193,6 +196,25 @@ export class GameEngine {
         .forEach((id) => picked.add(id));
     }
     return [...picked];
+  }
+
+  /** P8：这一生的结算报告（只读，不改状态）。 */
+  endgame(): EndgameReport {
+    return buildEndgame(this.state, this.state.playerId);
+  }
+
+  /** P8：落幕——把结算写进编年史，世界继续。 */
+  endRun(kind: EndingKind): void {
+    const report = this.endgame();
+    const label = ENDING_KINDS.find((entry) => entry.kind === kind)?.label ?? '落幕';
+    this.record(
+      'milestone',
+      `${report.playerName}的一生落幕 · ${label}（${report.rating.grade} · ${Math.round(report.rating.total * 100)} 分）`,
+      [{ kind: 'character', id: this.state.playerId }],
+      null,
+      report.letter,
+      'major',
+    );
   }
 
   /** 玩家去世后由继承人接手：先按继承条款过户，再切视角。 */

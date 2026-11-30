@@ -47,6 +47,7 @@ import {
 import { exportGame, importFile, maybeAutoSave, type AutoSaveState } from './app/autosave';
 import { installShortcuts, labelButtons, observeButtons } from './app/keyboard';
 import { maybeFirstReport, checkPlayerDeath, type LifecycleDeps } from './app/lifecycle';
+import { EndgamePanel } from './EndgamePanel';
 import { collectSignals, newSignalTracker, type SignalTracker } from './app/signalsFeed';
 import { buildTimebar } from './app/timebar';
 import { buildLegend, buildTopbar, closeTopbarMenu } from './app/topbar';
@@ -64,6 +65,7 @@ export class App {
   private readonly regionPanel: RegionPanel;
   private readonly characterPanel: CharacterPanel;
   private readonly familyPanel: FamilyPanel;
+  private readonly endgamePanel: EndgamePanel;
   private readonly organizationPanel: OrganizationPanel;
   private readonly countryPanel: CountryPanel;
   private readonly armyPanel: ArmyPanel;
@@ -215,6 +217,9 @@ export class App {
     this.regionPanel = new RegionPanel(this.sectionOf('region'), this.deps);
     this.characterPanel = new CharacterPanel(this.sectionOf('character'), this.deps);
     this.familyPanel = new FamilyPanel(this.sectionOf('family'), this.deps);
+    this.endgamePanel = new EndgamePanel(this.root, (visible) =>
+      this.holdForModal('endgame', visible),
+    );
     this.organizationPanel = new OrganizationPanel(this.sectionOf('organization'), this.deps);
     this.countryPanel = new CountryPanel(this.sectionOf('country'), this.deps);
     this.armyPanel = new ArmyPanel(this.sectionOf('army'), this.deps);
@@ -674,6 +679,13 @@ export class App {
       notify: (message, tone) => this.notify(message, tone),
       refresh: (forceHash) => this.refresh(forceHash),
       pause: () => this.setSpeed(0),
+      endgame: (report) => {
+        this.endgamePanel.show(report, {
+          restart: () => this.confirmNewGame(),
+          dismiss: () => this.refresh(true),
+        });
+      },
+      restart: () => this.confirmNewGame(),
       afterInherit: () => {
         this.signals.lastHistoryId =
           this.engine.state.history.at(-1)?.id ?? this.signals.lastHistoryId;

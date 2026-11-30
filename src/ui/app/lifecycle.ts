@@ -7,6 +7,7 @@ import { ambitionOf, chapterOf } from '../../systems/goals/Ambition';
 import type { EventDialog } from '../EventDialog';
 import type { NoticeTone } from '../context';
 import { fmtMoney } from '../dom';
+import type { EndgameReport } from '../../core/schema/endgame';
 
 export interface LifecycleDeps {
   engine(): GameEngine;
@@ -16,6 +17,10 @@ export interface LifecycleDeps {
   pause(): void;
   /** 继承后要重置的游标（历史 id 等）。 */
   afterInherit(): void;
+  /** 展示结算页（评级、五件事、继承预览、第一封家书）。 */
+  endgame(report: EndgameReport): void;
+  /** 结算页上的「开新局」。 */
+  restart(): void;
 }
 
 /** 玩满一个月时给第一份财报：钱从哪来、花到哪去、下一步看什么。 */
@@ -77,10 +82,14 @@ export function checkPlayerDeath(deps: LifecycleDeps, shown: { value: boolean })
 export function inherit(deps: LifecycleDeps, shown: { value: boolean }, characterId: string): void {
   if (characterId === '__end__') {
     deps.pause();
+    const report = deps.engine().endgame();
+    deps.engine().endRun('curtain');
     deps.notify('故事到此为止；你可以继续翻看这座世界的编年史。', 'info');
+    deps.endgame(report);
     return;
   }
   // 死亡继承也走继承条款：现金/股份/技能按比例过户，并记下合法性。
+  const report = deps.engine().endgame();
   const result = deps.engine().succeed(characterId, 'death');
   if (!result.ok) {
     deps.notify(result.error ?? '无法继承', 'error');
@@ -91,4 +100,5 @@ export function inherit(deps: LifecycleDeps, shown: { value: boolean }, characte
   deps.afterInherit();
   deps.refresh(true);
   deps.notify(result.summary ?? '你继承了家业', 'ok');
+  deps.endgame(report);
 }

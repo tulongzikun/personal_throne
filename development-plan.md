@@ -1715,3 +1715,17 @@ checkout → pnpm/action-setup → setup-node 22 → pnpm install --frozen-lockf
 3. **`snapshot()` / `subscribe()` 或至少脏标记**：现在 UI 靠 `refresh()` 轮询 + `hash()` 判重，12,000 条历史时每次全量 `hashWorld` 是隐患，比继续拆文件更能改善手感。
 4. **玩法缺口**：多军团与战线、战役地形修正、四种地图图层、神权/部落/商邦的政体差异进决策公式、AI 婚姻纳入财富与声望。
 5. **§15 的第 1–5 项**仍需产品决策（美术风格、语言、云同步、输入方式、首发渠道）。
+
+## 8.56 P8（上）：终局结算与三种结局（2026-11-30）
+
+| 项 | 交付 | 验收 |
+|---|---|---|
+| 评级 | `src/systems/endgame/Settlement.ts` 的 `rateRun` 四项加权：净资产 0.35（2 万铜满分）、目标完成度 0.25、声望 0.25、遗产延续 0.15（子女 0.25/人 + 有继承人 0.25 + 家族声望/400） | 权重和 = 1，等级 S≥0.85 / A≥0.70 / B≥0.55 / C≥0.40 / 余 D |
+| 结算内容 | `buildEndgame` 产出五件事（历史里带玩家 ref 的 event/milestone/agenda）、继承条款预览（现金 60%/股份 70%/存款 100%/技能 30%/家族声望 50%/人情 50%）、第一封家书、继承人名单与合法性 | 报告字段在 `src/core/schema/endgame.ts` 定死，`tests/endgame.test.ts` 断言 |
+| 结局 | `EndingKind = dynasty / curtain / finale`，`GameEngine.endRun(kind)` 记一条 milestone（含等级与分数） | 死亡流程：讣告 → 继承（`succeed` 按条款过户）或落幕 → 结算页 |
+| 界面 | `src/ui/EndgamePanel.ts`：等级徽标、四条分数构成、记得住的几件事、留下的东西 + 旁支提示、第一封家书；按钮「开新局」「继续看这个世界」 | `.endgame-*` 样式，字号 ≥0.75rem |
+| 查询 | `GameEngine.endgame()` 只读；`endRun(kind)` 是唯一写入口（写编年史） | `tests/endgame.test.ts` 4 例 |
+
+**实测**：全套 **50 文件 / 292 例**绿；`tsc` / ESLint / Prettier 干净；`release/index.html` **469,215 字节（29.8%）**。
+
+**遗留（P8 下：内容 2.0）**：请愿模板 + 槽位实例化（目标 ≥200 实例 / ≥60 议程模板）、`scripts/content-lint.mjs` 五条规则与 CI 步骤、长期零触发 ≤5% 的回归门禁；当前 90 条事件、11 条带选项。
