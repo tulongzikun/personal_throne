@@ -1772,3 +1772,7 @@ checkout → pnpm/action-setup → setup-node 22 → pnpm install --frozen-lockf
 ### 8.57 W9 货币闭合诊断（2026-11-30）
 
 按 W9 验收口径（10 年 M2 ≤ +40%）实测了货币去向，找到两个造币口（零售收入与批发到港都是凭空记账）以及三处销毁（原料、杂项、利息不付给任何人），并验证了「直接让居民付钱」会立刻通缩 −75%。实验改动已全部回滚，完整诊断与五步处方见 。
+
+### 8.58 W9 第一步：货币审计账本（2026-11-30）
+
+新增 `src/core/MoneyLedger.ts`（只记数、不动钱）与 `scripts/money-audit.ts`（`pnpm money:audit`），在 `Finance` 与 `TradeSystem` 的四处记账点上打点。3 年 demo 实测：铸造 retail 955,866 / wholesale 95,279，销毁 material 286,779 / admin 88,560 / interest 18,244 / shipment 56，账本净增 +657,506，而现金口径 M2 只增 +274,013——差额 383,493 就是「现金变成资产、国家支出、遗产核销」等尚未记账的漏点清单，下一步按这张表逐个接。

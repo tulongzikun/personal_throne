@@ -12,6 +12,7 @@
  * 再乘以产能权重得到市场份额（`market.shareByOrg`，份额和 ≈ 1）。
  */
 
+import { ledgerBurn, ledgerMint } from '../../core/MoneyLedger';
 import type { OrgId, WorldContent, WorldState } from '../../core/WorldState';
 import { marketKeyOf, sortedIds } from '../../core/WorldState';
 import { careerSalary } from '../character/SkillEffects';
@@ -73,6 +74,11 @@ export function settleMonthlyFinance(state: WorldState, content: WorldContent): 
     // 风险溢价：破产风险越高，债权人要求的利率越高（系数表在 balance.risk）。
     const rate = interestRateMonthly + org.risk.bankruptcy * 0.005;
     const interest = Math.round(org.liabilities * rate);
+    // 审计：零售收入没人付账（铸造），原料/杂项/利息付给不存在的对象（销毁）。
+    ledgerMint('retail', revenue);
+    ledgerBurn('material', materialCost);
+    ledgerBurn('admin', admin);
+    ledgerBurn('interest', interest);
 
     // 贸易口径：tradeCost 由 TradeSystem 汇总（发船时 采购+运费，到港补关税），
     // 现金已在发生时扣过，这里只做损益归集，避免运费/关税重复计。

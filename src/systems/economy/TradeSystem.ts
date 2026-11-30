@@ -10,6 +10,7 @@
  */
 
 import type { OrgId, RegionId, TradeFlow, WorldContent, WorldState } from '../../core/WorldState';
+import { ledgerBurn, ledgerMint } from '../../core/MoneyLedger';
 import { marketKeyOf, sortedIds } from '../../core/WorldState';
 import { priceOf } from '../economy/MarketSystem';
 
@@ -63,6 +64,7 @@ export function settleShipments(state: WorldState, content: WorldContent): Shipm
       const pay = Math.min(owner?.cash ?? 0, tariff);
       if (owner) {
         owner.cash -= pay;
+        ledgerBurn('shipment', pay);
         owner.liabilities += tariff - pay;
         owner.lastMonthTariff += tariff;
       }
@@ -75,6 +77,7 @@ export function settleShipments(state: WorldState, content: WorldContent): Shipm
       // 贸易按目的地市价的 95% 成交（批发折扣小于本地零售的 10%）。
       revenue = Math.round(arrived * destination.price * 0.95);
       owner.cash += revenue;
+      ledgerMint('wholesale', revenue);
       owner.tradeRevenue += revenue;
       owner.lastMonthTradeRevenue += revenue;
       // 运费在发船时已计入 tradeCost（现金也已在当时扣掉），到港只补关税。
