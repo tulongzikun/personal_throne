@@ -16,6 +16,6 @@ describe('内容回归门禁', () => {
     expect(report.narrative.playerRelated).toBeGreaterThanOrEqual(0.05);
     expect(report.narrative.meanBodyLength).toBeGreaterThan(10);
     // 已知缺陷（W10 修）：三条 war 域事件在战争期间也不进候选，先冻住不许扩大。
-    expect(report.content.silentIds).toEqual(['ev_war_deserters', 'ev_war_hero', 'ev_war_storm']);
+    expect(report.content.silentIds).toEqual([]);
   }, 120_000);
 });

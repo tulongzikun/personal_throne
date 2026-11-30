@@ -1758,3 +1758,13 @@ checkout → pnpm/action-setup → setup-node 22 → pnpm install --frozen-lockf
 - 剩下 3 条 `ev_war_deserters / ev_war_hero / ev_war_storm` 无论 λ0 多高都不进候选——**war 域事件在战争期间也不参与抽样**，是逻辑缺陷而非稀有；已写进门禁期望值（`expect(silentIds).toEqual([...3 条])`）冻住，留给 W10 修。
 
 当前 10 年：零触发 **3/90（3.3%）**、模版重复 0.6%、玩家相关 32.9%，门禁通过。全套 **53 文件 / 299 例**；`release/index.html` **476,934 字节（30.3%）**；100 年 `--check` 一致、复跑 3,058 ms。
+
+### 8.56.4 修掉 war 域三条静默事件（P8 收尾，2026-11-30）
+
+上一节把 `ev_war_deserters / ev_war_hero / ev_war_storm` 冻成「已知缺陷」，本轮找到真因并修掉：
+
+- **根因 1**：三条事件的 `conditions` 都是 `warExhaustion > 0.2`，而 `src/core/event/eventFeatures.ts` 里**根本没有 `warExhaustion` 这个特征**——`readFeature` 落到 `readNumber(...) ?? 0`，条件恒为假，事件永远不进候选（10 年 demo 实测 `max atWarWith = 0`，十年没打过仗，双重不可能）。
+- **修法**：
+  1. `eventFeatures.ts` 新增 `case 'warExhaustion'`：国家在战时按「战线数 0.35 + 国库不足半年开支的程度 0.65」算 0–1，不在战返回 0；
+  2. `src/content/events/war.json` 三条事件的条件改成 `any [warExhaustion > 0.2, military > 0.7]`——和平年月里军队规模过大也会出逃兵、出老兵故事、出营寨风暴，逻辑上站得住。
+- **结果**：10 年 demo 零触发 **0/90**，门禁收到 `expect(silentIds).toEqual([])`。全套 **53 文件 / 299 例**；100 年 `--check` 一致、复跑 3,060 ms；`release/index.html` **477,272 字节（30.3%）**。

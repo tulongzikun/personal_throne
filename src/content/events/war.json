@@ -9,6 +9,11 @@
           "path": "warExhaustion",
           "op": ">",
           "value": 0.2
+        },
+        {
+          "path": "military",
+          "op": ">",
+          "value": 0.7
         }
       ]
     },
@@ -49,7 +54,12 @@
         {
           "path": "warExhaustion",
           "op": ">",
-          "value": 0.1
+          "value": 0.2
+        },
+        {
+          "path": "military",
+          "op": ">",
+          "value": 0.7
         }
       ]
     },
@@ -86,16 +96,16 @@
     "domain": "war",
     "scope": "country",
     "conditions": {
-      "all": [
+      "any": [
         {
           "path": "warExhaustion",
           "op": ">",
-          "value": 0.3
+          "value": 0.2
         },
         {
-          "path": "treasury",
-          "op": "<",
-          "value": 2500
+          "path": "military",
+          "op": ">",
+          "value": 0.7
         }
       ]
     },

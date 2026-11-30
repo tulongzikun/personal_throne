@@ -77,6 +77,17 @@ export function readFeature(
       const expense = readNumber(state, target, 'monthlyExpense') ?? 0;
       return Math.min(1, treasury / Math.max(1, expense * 12));
     }
+    // 战争疲惫：在打的国家里，国库越薄、战线越多越接近 1；不在战则 0。
+    case 'warExhaustion': {
+      if (target.scope !== 'country') return 0;
+      const country = target.scope === 'country' ? state.countries[target.entityId] : undefined;
+      const wars = country?.atWarWith.length ?? 0;
+      if (wars === 0) return 0;
+      const treasury = readNumber(state, target, 'treasury') ?? 0;
+      const expense = readNumber(state, target, 'monthlyExpense') ?? 0;
+      const thin = 1 - Math.min(1, treasury / Math.max(1, expense * 6));
+      return Math.min(1, 0.35 * wars + 0.65 * thin);
+    }
     case 'priceRatio': {
       if (target.scope !== 'region') return 0;
       if (cache) return cache.price.get(target.entityId) ?? 0;
