@@ -8,6 +8,7 @@
  * 政体变更不在此处——M3 起由"政权更迭"事件链处理。
  */
 
+import { ledgerBurn } from '../../core/MoneyLedger';
 import type { Country, SettleContext, WorldContent, WorldState } from '../../core/WorldState';
 import { sortedIds } from '../../core/WorldState';
 
@@ -112,6 +113,7 @@ export function settleMonthlyCountry(
     const publicWorks =
       country.treasury > reserveTarget ? Math.round((country.treasury - reserveTarget) * 0.55) : 0;
     country.treasury -= publicWorks;
+    ledgerBurn('publicWorks', publicWorks);
 
     country.monthlyRevenue = revenue;
     // 公共工程单独记账：它是有余钱才做的可选支出，不进入赤字压力。
@@ -191,6 +193,7 @@ function repayDebt(state: WorldState, country: Country, amount: number): void {
   if (total <= 0) {
     country.debt = Math.max(0, country.debt - amount);
     country.treasury -= amount;
+    ledgerBurn('debtOrphan', amount);
     return;
   }
   let paid = 0;
