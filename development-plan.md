@@ -1768,3 +1768,7 @@ checkout → pnpm/action-setup → setup-node 22 → pnpm install --frozen-lockf
   1. `eventFeatures.ts` 新增 `case 'warExhaustion'`：国家在战时按「战线数 0.35 + 国库不足半年开支的程度 0.65」算 0–1，不在战返回 0；
   2. `src/content/events/war.json` 三条事件的条件改成 `any [warExhaustion > 0.2, military > 0.7]`——和平年月里军队规模过大也会出逃兵、出老兵故事、出营寨风暴，逻辑上站得住。
 - **结果**：10 年 demo 零触发 **0/90**，门禁收到 `expect(silentIds).toEqual([])`。全套 **53 文件 / 299 例**；100 年 `--check` 一致、复跑 3,060 ms；`release/index.html` **477,272 字节（30.3%）**。
+
+### 8.57 W9 货币闭合诊断（2026-11-30）
+
+按 W9 验收口径（10 年 M2 ≤ +40%）实测了货币去向，找到两个造币口（零售收入与批发到港都是凭空记账）以及三处销毁（原料、杂项、利息不付给任何人），并验证了「直接让居民付钱」会立刻通缩 −75%。实验改动已全部回滚，完整诊断与五步处方见 。
