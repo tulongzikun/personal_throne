@@ -8,7 +8,7 @@
  * 政体变更不在此处——M3 起由"政权更迭"事件链处理。
  */
 
-import { ledgerBurn } from '../../core/MoneyLedger';
+import { ledgerBurn, ledgerMint } from '../../core/MoneyLedger';
 import type { Country, SettleContext, WorldContent, WorldState } from '../../core/WorldState';
 import { sortedIds } from '../../core/WorldState';
 
@@ -87,6 +87,11 @@ export function settleMonthlyCountry(
     const interest = Math.round(country.debt * interestRateMonthly);
     payCreditors(state, country, interest);
     const baseExpense = military + admin + interest + salaries;
+    // 国库这四笔钱只有俸禄与利息有收款人，其余都是净销毁。
+    ledgerBurn('countryAdmin', admin);
+    ledgerBurn('countryMilitary', military);
+    ledgerBurn('countrySalaries', salaries);
+    ledgerBurn('treasuryInterest', interest);
 
     // 刚性收支：公共工程属于"有余钱才做"的可选支出，不参与赤字判定。
     const balance = revenue - baseExpense;
@@ -98,6 +103,7 @@ export function settleMonthlyCountry(
         const holder = state.characters[office.holderId];
         if (!holder || !holder.alive) continue;
         holder.wealth += office.salaryMonthly;
+        ledgerMint('countrySalaries', office.salaryMonthly);
       }
     }
     if (country.treasury < 0) {
@@ -218,6 +224,8 @@ function payCreditors(state: WorldState, country: Country, interest: number): vo
   for (const [orgId, value] of holdings) {
     const org = state.organizations[orgId];
     if (!org) continue;
-    org.cash += Math.round((interest * value) / total);
+    const share = Math.round((interest * value) / total);
+    org.cash += share;
+    ledgerMint('creditorInterest', share);
   }
 }
