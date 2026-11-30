@@ -12,10 +12,17 @@ import { content } from '../src/content/index';
 import { GameEngine } from '../src/core/GameEngine';
 import { DAYS_PER_YEAR } from '../src/core/GameClock';
 import type { Command } from '../src/core/CommandBus';
-import { createWorld, type WorldState } from '../src/core/WorldState';
+import { createWorld, type WorldState, type Character } from '../src/core/WorldState';
 import { tradeCarryCapacity } from '../src/systems/character/SkillEffects';
 import { bestTradeRoute } from '../src/systems/goals/Goals';
 import { agendasOf, MAX_SCHEMES, schemesOf } from '../src/systems/agenda/AgendaSystem';
+import { neighborsOf } from '../src/systems/character/Activity';
+import {
+  capitalOf,
+  officeScore,
+  officeSeatsFor,
+  OFFICE_MIN_SCORE,
+} from '../src/systems/country/Offices';
 
 export interface BotReport {
   readonly seed: string;
@@ -51,10 +58,64 @@ export function officesOf(state: WorldState): string[] {
  *
  * 这个顺序故意让 bot 先当"做事的人"：只答议程、从不启动计划的玩家会退化成打卡。
  */
+/**
+ * P6：找一个够格且能压过现任的席位；不在首都则先沿商路走过去。
+ * 这是数墙是否修好的验收指标——bot 必须能真正走到首都并拿到一席。
+ */
+function officePursuit(state: WorldState, player: Character): Command | null {
+  if (officesOf(state).length > 0) return null;
+  const targets = Object.values(state.countries)
+    .filter((country) => !country.extinct)
+    .flatMap((country) => officeSeatsFor(country).map((seat) => ({ country, seat })))
+    .map(({ country, seat }) => {
+      const mine = officeScore(state, player.id, country.id, seat);
+      const office = country.offices.find((o) => o.id === `${country.id}:${seat.id}`);
+      const incumbent = office ? state.characters[office.holderId] : null;
+      const theirs = incumbent ? officeScore(state, incumbent.id, country.id, seat) : -1;
+      return {
+        country,
+        seat,
+        winnable: mine >= OFFICE_MIN_SCORE && mine > theirs + 0.05,
+        margin: mine - theirs,
+      };
+    })
+    .filter((item) => item.winnable)
+    .sort((a, b) => b.margin - a.margin || a.country.id.localeCompare(b.country.id));
+  const target = targets[0];
+  if (!target) return null;
+  const capital = capitalOf(state, target.country.id);
+  if (!capital || player.regionId === capital) {
+    return { kind: 'seek_office', countryId: target.country.id, officeId: target.seat.id };
+  }
+  // BFS 找朝首都走的第一跳。
+  const queue: { id: string; first: string }[] = [{ id: player.regionId, first: '' }];
+  const seen = new Set([player.regionId]);
+  let next: string | null = null;
+  while (queue.length > 0) {
+    const node = queue.shift()!;
+    for (const hop of neighborsOf(state, node.id)) {
+      if (seen.has(hop.id)) continue;
+      seen.add(hop.id);
+      const first = node.id === player.regionId ? hop.id : node.first;
+      if (hop.id === capital) {
+        next = first;
+        break;
+      }
+      queue.push({ id: hop.id, first });
+    }
+    if (next) break;
+  }
+  return next ? { kind: 'move', regionId: next } : null;
+}
+
 export function chooseAction(state: WorldState): Command | null {
   const player = state.characters[state.playerId];
   if (!player || !player.alive) return null;
   if (player.health < 55) return { kind: 'rest' };
+
+  // P6：先拿到一席——这是数墙是否修好的验收指标。
+  const officeStep = officePursuit(state, player);
+  if (officeStep) return officeStep;
 
   // 1. 先把已经在推的计划走完——完成数是 P3 的验收指标。
   const advancing = schemesOf(state).find(
@@ -109,15 +170,6 @@ export function chooseAction(state: WorldState): Command | null {
     .sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))
     .find(([name, level]) => name !== '' && level < 5);
   if (skill && player.wealth > 500) return { kind: 'train', skill: skill[0] };
-
-  const office = officesOf(state)[0];
-  if (office === undefined) {
-    const country = Object.values(state.countries)
-      .filter((item) => !item.extinct && item.regionIds.includes(player.regionId))
-      .sort((a, b) => a.id.localeCompare(b.id))[0];
-    const seat = country?.offices[0];
-    if (country && seat) return { kind: 'seek_office', countryId: country.id, officeId: seat.id };
-  }
 
   return { kind: 'rest' };
 }
@@ -204,7 +256,7 @@ function main(): void {
   console.log(`时长        ${report.years} 年（实际 ${report.months} 个月）`);
   console.log(`结局        ${report.alive ? '活着' : `第 ${report.dyingDay ?? '?'} 天去世`}`);
   console.log(`现金        ${report.startWealth} → ${report.wealth} 铜`);
-  console.log(`生涯        ${report.careerRank}/3 阶`);
+  console.log(`生涯        ${report.careerRank}/5 阶`);
   console.log(`官职        ${report.officeTitles.join('、') || '无'}`);
   console.log(`子女        ${report.children} 人`);
   console.log(`花掉的时间 ${report.daysSpent} 天（行动力 ${report.actionPointsSpent} 点）`);

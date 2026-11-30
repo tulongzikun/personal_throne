@@ -95,7 +95,7 @@ export function renderCharacterCard(
     const line = el(
       'p',
       'character-card__line',
-      `${labelOf(RACE_LABELS, selected.raceId)} · ${labelOf(CLASS_LABELS, selected.classId)} · ${selected.age} 岁 · ${careerTitle(selected.classId, selected.careerRank)}（${selected.careerRank}/3）`,
+      `${labelOf(RACE_LABELS, selected.raceId)} · ${labelOf(CLASS_LABELS, selected.classId)} · ${selected.age} 岁 · ${careerTitle(selected.classId, selected.careerRank)}（${selected.careerRank}/5）`,
     );
     host.append(line);
     host.append(
@@ -166,7 +166,7 @@ export function renderCharacterCard(
     el(
       'p',
       'alignment-block__axes',
-      `生涯：${careerTitle(selected.classId, selected.careerRank)}（${selected.careerRank}/3）`,
+      `生涯：${careerTitle(selected.classId, selected.careerRank)}（${selected.careerRank}/5）`,
     ),
   );
 

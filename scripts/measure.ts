@@ -18,6 +18,7 @@ import { content } from '../src/content/index';
 import { GameEngine } from '../src/core/GameEngine';
 import { createWorld, type WorldState } from '../src/core/WorldState';
 import { officesOf, playEngine } from './playtest-bot';
+import { careerVerbs } from '../src/systems/character/Career';
 
 interface MoneyMeasure {
   readonly moneySupply: number;
@@ -53,6 +54,8 @@ export interface MeasureReport {
     readonly wealth: number;
     readonly multiple: number;
     readonly careerRank: number;
+    /** P6：当前生涯已解锁的动词。 */
+    readonly unlocks: readonly string[];
     readonly officeTitles: readonly string[];
     readonly children: number;
   };
@@ -162,6 +165,9 @@ export function measure(seed: string, years: number): MeasureReport {
       wealth: finalPlayer?.wealth ?? 0,
       multiple: (finalPlayer?.wealth ?? 0) / Math.max(1, startWealth),
       careerRank: finalPlayer?.careerRank ?? 0,
+      unlocks: finalPlayer
+        ? careerVerbs(finalPlayer.classId, finalPlayer.careerRank).map((verb) => verb.id)
+        : [],
       officeTitles: officesOf(state),
       children: Object.values(state.characters).filter(
         (character) =>
@@ -188,7 +194,9 @@ function print(report: MeasureReport): void {
   console.log('──────────────────────────────────────────────');
   console.log('玩家（盲玩 bot）');
   console.log(`  现金        ${report.player.wealth} 铜（×${report.player.multiple.toFixed(2)}）`);
-  console.log(`  生涯        ${report.player.careerRank}/3 阶`);
+  console.log(
+    `  生涯        ${report.player.careerRank}/5 阶（解锁 ${report.player.unlocks.join('、') || '无'}）`,
+  );
   console.log(`  官职        ${report.player.officeTitles.join('、') || '无'}`);
   console.log(`  子女        ${report.player.children} 人`);
   console.log('货币');

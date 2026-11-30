@@ -8,6 +8,8 @@ import {
   OFFICE_MIN_SCORE,
   capitalOf,
   officeScore,
+  officeScoreParts,
+  officeScoreText,
   officeSeatsFor,
 } from '../systems/country/Offices';
 import { purchaseFactor, saleFactor, tradeCarryCapacity } from '../systems/character/SkillEffects';
@@ -125,8 +127,9 @@ export class RegionPanel {
           .filter((item) => item.score >= OFFICE_MIN_SCORE)
           .sort((a, b) => b.score - a.score)[0];
         if (open) {
+          const parts = officeScoreParts(state, playerNow.id, ownCountry.id, open.seat);
           opportunities.push(
-            `王庭：可谋求${open.seat.title}（评分 ${Math.round(open.score * 100)} / 门槛 ${Math.round(OFFICE_MIN_SCORE * 100)}，月俸 ${open.seat.salaryMonthly}）`,
+            `王庭：可谋求${open.seat.title}（${officeScoreText(parts)}，门槛 ${Math.round(OFFICE_MIN_SCORE * 100)}，月俸 ${open.seat.salaryMonthly}）`,
           );
         } else {
           opportunities.push(`王庭：可赴宴结交权贵（${ownCountry.name}首都）`);

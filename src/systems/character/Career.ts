@@ -1,8 +1,9 @@
 /**
  * 生涯路径（M4.3）。
  *
- * 三类职业各有一条 4 级阶梯，晋升看"财富 + 技能 + 职位"三项，
- * 不引入新的隐藏属性；等级存进 `Character.careerRank`（0–3）。
+ * 三类职业各有一条 6 级阶梯（P6 由 4 级扩展），晋升看"财富 + 技能 + 职位"三项，
+ * 不引入新的隐藏属性；等级存进 `Character.careerRank`（0–5）。
+ * 每跨一级解锁一个动词，让"升级"落到能做的事上，而不只是一个数字。
  *
  * 转行（例如商人 → 政治人物）要求已经站稳（等级 ≥1 或身居公职）并且有钱，
  * 转行后从 0 级重新往上爬，技能保留。
@@ -47,20 +48,69 @@ const LADDERS: Readonly<Record<string, readonly CareerStep[]>> = {
     { rank: 1, title: '伙计', minWealth: 800, minSkill: 3 },
     { rank: 2, title: '行商', minWealth: 4000, minSkill: 6 },
     { rank: 3, title: '商会主', minWealth: 12000, minSkill: 9 },
+    { rank: 4, title: '行业巨头', minWealth: 36000, minSkill: 12 },
+    { rank: 5, title: '一方巨擘', minWealth: 90000, minSkill: 15 },
   ],
   mercenary: [
     { rank: 0, title: '新兵', minWealth: 0, minSkill: 0 },
     { rank: 1, title: '老兵', minWealth: 600, minSkill: 3 },
     { rank: 2, title: '队长', minWealth: 3000, minSkill: 6 },
     { rank: 3, title: '佣兵团长', minWealth: 9000, minSkill: 9 },
+    { rank: 4, title: '军镇都尉', minWealth: 27000, minSkill: 12 },
+    { rank: 5, title: '一方诸侯', minWealth: 75000, minSkill: 15 },
   ],
   politician: [
     { rank: 0, title: '书吏', minWealth: 0, minSkill: 0 },
     { rank: 1, title: '议员', minWealth: 1200, minSkill: 3 },
     { rank: 2, title: '大臣', minWealth: 6000, minSkill: 6 },
     { rank: 3, title: '执政', minWealth: 18000, minSkill: 9 },
+    { rank: 4, title: '权臣', minWealth: 48000, minSkill: 12 },
+    { rank: 5, title: '无冕之王', minWealth: 120000, minSkill: 15 },
   ],
 };
+
+/** 每升一级解锁一个动词：成长要落到"能做的事"上。 */
+export interface CareerVerb {
+  readonly id: string;
+  readonly label: string;
+  readonly hint: string;
+  /** 解锁所需的最低生涯等级。 */
+  readonly rank: number;
+}
+
+const VERBS: Readonly<Record<string, readonly CareerVerb[]>> = {
+  merchant: [
+    { id: 'credit', label: '赊账', hint: '先货后款，签下承诺到期再还', rank: 1 },
+    { id: 'route', label: '开商路', hint: '长线经营一条商路', rank: 2 },
+    { id: 'pricing', label: '定价权', hint: '出手价格更进一步', rank: 3 },
+    { id: 'hire', label: '雇伙计', hint: '替你分担奔波', rank: 4 },
+    { id: 'faction', label: '派系', hint: '结交同业，左右行情', rank: 5 },
+  ],
+  mercenary: [
+    { id: 'escort', label: '随军', hint: '跟着队伍出征，可阵亡', rank: 1 },
+    { id: 'levy', label: '募兵', hint: '拉起自己的队伍', rank: 2 },
+    { id: 'drill', label: '操练', hint: '训练开销减半', rank: 3 },
+    { id: 'command', label: '统兵', hint: '指挥更大的军团', rank: 4 },
+    { id: 'warlord', label: '割据', hint: '一方诸侯，自掌兵权', rank: 5 },
+  ],
+  politician: [
+    { id: 'audience', label: '拜会', hint: '登门求见，攀上人脉', rank: 1 },
+    { id: 'court', label: '赴宴', hint: '出入宫廷', rank: 2 },
+    { id: 'recommend', label: '举荐', hint: '替人谋职也替自己铺路', rank: 3 },
+    { id: 'lobby', label: '游说', hint: '政策随你倾斜', rank: 4 },
+    { id: 'shadow', label: '影子', hint: '无冕之王，左右朝局', rank: 5 },
+  ],
+};
+
+/** 该职业目前已解锁的动词。 */
+export function careerVerbs(classId: string, rank: number): readonly CareerVerb[] {
+  return (VERBS[classId] ?? VERBS['merchant']!).filter((verb) => verb.rank <= rank);
+}
+
+/** 升到下一级将解锁的动词（已到顶返回 null）。 */
+export function nextCareerVerb(classId: string, rank: number): CareerVerb | null {
+  return (VERBS[classId] ?? VERBS['merchant']!).find((verb) => verb.rank === rank + 1) ?? null;
+}
 
 export const CAREER_CLASSES: readonly string[] = Object.keys(LADDERS);
 

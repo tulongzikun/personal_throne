@@ -84,7 +84,7 @@ export class PlayerPanel {
     rows.append(
       this.row(
         '生涯',
-        `${careerTitle(player.classId, player.careerRank)}（${player.careerRank}/3）· 月俸 ${careerSalary(player.careerRank)} 铜`,
+        `${careerTitle(player.classId, player.careerRank)}（${player.careerRank}/5）· 月俸 ${careerSalary(player.careerRank)} 铜`,
       ),
     );
     const nextStep = nextCareerStep(player);

@@ -200,25 +200,76 @@ export function officeIdOf(countryId: string, seatId: string): string {
   return `${countryId}:${seatId}`;
 }
 
-/** 谋求公职的最低评分：低于此值连门都进不去。 */
-export const OFFICE_MIN_SCORE = 0.45;
+/**
+ * 谋求公职的最低评分。P6 由 0.45 降到 0.38（裁决 C7）：
+ * 原先影响力死循环——没官就没影响力，没影响力就当不上官——让 30 年 0 官成为常态。
+ * 降门槛 + 计信用/人脉，让"可努力达到"取代数墙。
+ */
+export const OFFICE_MIN_SCORE = 0.38;
+
+/** 评分四项：面板必须能逐项显示，差额要与实际一致。 */
+export interface OfficeScoreParts {
+  readonly skill: number;
+  readonly wealth: number;
+  readonly standing: number;
+  readonly connections: number;
+  readonly total: number;
+}
 
 /**
- * 谋求公职的评分：专业能力为主，财力与既有影响力为辅。
- * 全部落在 0–1，便于和门槛、现任者直接比较。
+ * 谋求公职的四项评分，全部落在 0–1：
+ * - 专业技能 `skill`（权重 0.50）
+ * - 财力 `wealth`（权重 0.20）
+ * - 声望/信用 `standing`（权重 0.15，来自 P5 的信用）
+ * - 人脉 `connections`（权重 0.15，来自既有人际关系净正值）
+ *
+ * 注意：不再把"既有公职影响力"直接算进评分——那正是数墙的成因。
+ * 已有职位只通过人脉项间接体现，权重不足以自锁。
  */
+export function officeScoreParts(
+  state: WorldState,
+  characterId: CharacterId,
+  _countryId: string,
+  seat: OfficeSeat,
+): OfficeScoreParts {
+  const character = state.characters[characterId];
+  if (!character) {
+    return { skill: 0, wealth: 0, standing: 0, connections: 0, total: 0 };
+  }
+  const skill = Math.min(1, Math.max(0, (character.skills[seat.skill] ?? 0) / 20));
+  const wealth = Math.min(1, Math.max(0, character.wealth / 20000));
+  const standing = Math.min(
+    1,
+    Math.max(0, (character.id === state.playerId ? state.credit : 70) / 100),
+  );
+  let goodwill = 0;
+  for (const relation of state.relations) {
+    if (relation.from !== characterId && relation.to !== characterId) continue;
+    goodwill += Math.max(0, relation.value);
+  }
+  const connections = Math.min(1, goodwill / 300);
+  const total = Math.min(1, skill * 0.5 + wealth * 0.2 + standing * 0.15 + connections * 0.15);
+  return { skill, wealth, standing, connections, total };
+}
+
+/** 兼容旧调用：只要总分。 */
 export function officeScore(
   state: WorldState,
   characterId: CharacterId,
   countryId: string,
   seat: OfficeSeat,
 ): number {
-  const character = state.characters[characterId];
-  if (!character) return 0;
-  const skill = Math.min(20, Math.max(0, character.skills[seat.skill] ?? 0)) / 20;
-  const wealth = Math.min(1, Math.max(0, character.wealth) / 20000);
-  const influence = influenceOf(state, characterId, countryId);
-  return Math.min(1, skill * 0.55 + wealth * 0.2 + influence * 0.25);
+  return officeScoreParts(state, characterId, countryId, seat).total;
+}
+
+/** 面板文本：四项数字 + 总分 + 与门槛的差额，供断言与玩家核对。 */
+export function officeScoreText(parts: OfficeScoreParts): string {
+  const pct = (v: number) => `${Math.round(v * 100)}`;
+  const gap = parts.total - OFFICE_MIN_SCORE;
+  return (
+    `技能 ${pct(parts.skill)} · 财力 ${pct(parts.wealth)} · 声望 ${pct(parts.standing)} · 人脉 ${pct(parts.connections)}` +
+    ` → 总分 ${pct(parts.total)}（${gap >= 0 ? '高出' : '还差'} ${Math.round(Math.abs(gap) * 100)}）`
+  );
 }
 
 export interface OfficeApplication {

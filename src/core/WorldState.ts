@@ -112,7 +112,7 @@ export function buildCharacter(def: CharacterDef): Character {
       sinceDay: def.location?.sinceDay ?? 0,
     },
     offices: def.offices ? def.offices.map((office) => ({ ...office })) : [],
-    careerRank: clampToRange(Math.round(def.careerRank ?? 0), 0, 3),
+    careerRank: clampToRange(Math.round(def.careerRank ?? 0), 0, 5),
     careerSinceDay: Math.max(0, Math.round(def.careerSinceDay ?? 0)),
     lastActionDay: Math.max(0, Math.round(def.lastActionDay ?? 0)),
     health: clampToRange(Math.round(def.health ?? 100), 0, 100),
@@ -423,7 +423,7 @@ export function validateWorld(state: WorldState): string[] {
     if (
       !Number.isInteger(character.careerRank) ||
       character.careerRank < 0 ||
-      character.careerRank > 3
+      character.careerRank > 5
     ) {
       problems.push(`人物 ${character.id} 的生涯等级越界`);
     }

@@ -17,7 +17,7 @@
 ## 当前状态
 
 **版本 2.0.0（2026-11-20）。M0–M7 全部完成。** 规模：**7 国 / 14 地区 / 21 组织 / 54 人物 / 90 条事件**；
-46 个测试文件 / 273 个用例；`release/index.html` 439,669 字节（体积预算 28.0%）；
+47 个测试文件 / 277 个用例；`release/index.html` 440,603 字节（体积预算 28.0%）；
 100 年无界面快进 3.33–3.77 s（8 次采样，D7 预算：14 区 < 4.0 s）、状态哈希稳定。
 CI（run 34）与 Pages 部署（run 31）均为 success，站点 <https://tulongzikun.github.io/personal_throne/> 返回 200。
 
@@ -125,6 +125,8 @@ CI（run 34）与 Pages 部署（run 31）均为 success，站点 <https://tulon
 
 **统一计划 P5（承诺、信用与失败线）：完成。** 欠债到期前 7 天自动上桌，按钮写明三条路：还 1.1 倍（信用 +3）、付 15% 展期一次（信用 −5）、认违约查封三分之一现金（信用 −15）；到期不理就强制违约，绝不悬账。信用低于 30 借不到钱，负债满 90 天债主上门把最紧一笔提前到 7 天后。健康低于 25 给出「大约还有 N 个月」；健康归零且 45 岁以上走「重病」议程（请医赌洞察 / 养病），45 岁前不进死亡判定，且致死之前年初必有身体预警。三 seed 破产率 20.8% / 18.5% / 18.5%。存档升到 v15。基线见 [development-plan.md §8.53](development-plan.md)。
 
+**统一计划 P6（阶梯与仕途）：完成。** 职业由 4 阶扩到 6 阶，每升一阶解锁一个动词（商人的赊账/开商路/定价权/雇伙计/派系，佣兵的随军/募兵/操练/统兵/割据，政客的拜会/赴宴/举荐/游说/影子）。谋职的数墙被拆掉：门槛 0.45→0.38，评分改为技能/财力/信用声望/人脉四项，`measure` 与面板都能核对每一项和差额；盲玩 bot 10 年走到首都拿到财务官一席、生涯 2/5 阶并解锁两个动词。基线见 [development-plan.md §8.54](development-plan.md)。
+
 **在线试玩**：<https://tulongzikun.github.io/personal_throne/>（GitHub Pages，发布 `release/index.html`）。
 离线也可以直接双击 `release/index.html`。
 
@@ -151,7 +153,7 @@ pnpm release        # build + 校验（无外链 / ≤ 1,572,864 字节）+ 复�
 pnpm preview        # 预览构建产物
 pnpm typecheck      # 仅类型检查
 pnpm lint           # ESLint（架构依赖方向、Math.random 与 new Date 禁令）
-pnpm test           # vitest run：43 个文件 / 260 个用例
+pnpm test           # vitest run：47 个文件 / 277 个用例
 pnpm test:watch     # 监听模式
 pnpm format         # Prettier
 pnpm sim --years 100 --seed demo-seed            # 无界面快进，打印哈希 / 耗时 / 破产率 / 分裂率 / 价格偏离 / 关税

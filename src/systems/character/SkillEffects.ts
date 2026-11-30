@@ -68,8 +68,8 @@ export function gossipChance(character: Character): number {
   return Math.min(0.6, 0.25 + levelOf(character, 'insight') * INSIGHT_GOSSIP_PER_LEVEL);
 }
 
-/** 生涯四阶的月俸（0/1/2/3 级）。 */
-export const CAREER_SALARY: readonly number[] = [0, 40, 120, 300];
+/** 生涯六阶的月俸（0–5 级，P6 由四阶扩展）。 */
+export const CAREER_SALARY: readonly number[] = [0, 40, 120, 300, 600, 1000];
 
 export function careerSalary(rank: number): number {
   const index = Math.max(0, Math.min(CAREER_SALARY.length - 1, Math.round(rank)));
